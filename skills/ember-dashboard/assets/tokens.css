@@ -1,0 +1,69 @@
+/* Ember Dashboard — design tokens
+   Dark charcoal surfaces + single ember-orange accent. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
+
+:root {
+  /* Surfaces (darkest → lightest) */
+  --bg:          #0E0F10;   /* app background / outer frame */
+  --surface:     #1C1E20;   /* sidebar, cards */
+  --surface-2:   #26282A;   /* inner blocks, inputs, chips */
+  --surface-3:   #303234;   /* hover, raised controls */
+  --line:        rgba(255, 255, 255, 0.06);  /* hairline borders */
+  --line-strong: rgba(255, 255, 255, 0.10);
+  --grid:        rgba(255, 255, 255, 0.05);  /* chart gridlines */
+
+  /* Text */
+  --text:   #F4F4F5;  /* primary */
+  --text-2: #A1A3A7;  /* secondary / labels */
+  --text-3: #6E7175;  /* tertiary / axis */
+
+  /* Accent — ember orange */
+  --accent:        #F46232;
+  --accent-hi:     #FF7A45;
+  --accent-deep:   #C9461A;
+  --accent-soft:   rgba(244, 98, 50, 0.15);
+  --accent-glow:   rgba(244, 98, 50, 0.35);
+  --accent-gradient: linear-gradient(135deg, #FF7A45 0%, #F46232 45%, #D9481B 100%);
+  --on-accent:     #FFFFFF;
+
+  /* Status (badges only) */
+  --pos:      #3DD68C;
+  --pos-soft: rgba(61, 214, 140, 0.15);
+  --neg:      #F0524F;
+  --neg-soft: rgba(240, 82, 79, 0.15);
+
+  /* Chart series (accent first, then supporting) */
+  --series-1: #F46232;  /* main / web shop */
+  --series-2: #F5A524;  /* amber */
+  --series-3: #A1A3A7;  /* neutral */
+  --series-4: #4C8DF6;  /* blue */
+  --series-miss: #5A5D61; /* below target */
+
+  /* Radius */
+  --r-card:  20px;
+  --r-inner: 14px;
+  --r-ctrl:  12px;
+  --r-pill:  999px;
+
+  /* Spacing */
+  --gap:    20px;
+  --pad:    22px;
+  --pad-sm: 14px;
+
+  /* Shadows */
+  --shadow-card:   0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.35);
+  --shadow-accent: 0 12px 30px -8px var(--accent-glow);
+
+  /* Type */
+  --font: "Outfit", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-xs: 11px;  --fs-sm: 13px;  --fs-md: 15px;
+  --fs-lg: 18px;  --fs-xl: 28px;  --fs-2xl: 36px;
+
+  /* Layout */
+  --sidebar-w: 248px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-io:  cubic-bezier(.65, 0, .35, 1);
+  --dur:      .35s;
+}

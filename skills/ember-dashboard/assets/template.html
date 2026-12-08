@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Dashboard — Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens (keep in sync with tokens.css) ===== */
+:root{
+  --bg:#0E0F10;--surface:#1C1E20;--surface-2:#26282A;--surface-3:#303234;
+  --line:rgba(255,255,255,.06);--line-strong:rgba(255,255,255,.10);--grid:rgba(255,255,255,.05);
+  --text:#F4F4F5;--text-2:#A1A3A7;--text-3:#6E7175;
+  --accent:#F46232;--accent-hi:#FF7A45;--accent-deep:#C9461A;--accent-soft:rgba(244,98,50,.15);
+  --accent-glow:rgba(244,98,50,.35);--accent-gradient:linear-gradient(135deg,#FF7A45 0%,#F46232 45%,#D9481B 100%);
+  --pos:#3DD68C;--pos-soft:rgba(61,214,140,.15);--neg:#F0524F;--neg-soft:rgba(240,82,79,.15);
+  --series-1:#F46232;--series-2:#F5A524;--series-3:#A1A3A7;--series-4:#4C8DF6;--series-miss:#5A5D61;
+  --r-card:20px;--r-inner:14px;--r-ctrl:12px;--r-pill:999px;--gap:20px;--pad:22px;
+  --shadow-card:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);
+  --shadow-accent:0 12px 30px -8px var(--accent-glow);
+  --font:"Outfit","Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sidebar-w:248px;--ease-out:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.muted{color:var(--text-2)} .faint{color:var(--text-3)}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ===== App shell ===== */
+.app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh;padding:12px;gap:12px}
+.sidebar{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:12px;height:calc(100vh - 24px)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
+.brand-logo{width:36px;height:36px;border-radius:11px;background:var(--accent-gradient);display:grid;place-items:center;box-shadow:var(--shadow-accent)}
+.brand-name{font-weight:600;font-size:17px;line-height:1.1}
+.brand-sub{font-size:11px;color:var(--text-3)}
+.brand .icon-btn{margin-left:auto}
+.btn-new{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:11px 12px;margin-bottom:10px;font-weight:500;transition:background .2s}
+.btn-new:hover{background:var(--surface-3)}
+.btn-new kbd{margin-left:auto;font:500 11px var(--font);color:var(--text-3);background:var(--surface-3);border-radius:6px;padding:2px 6px}
+.nav-label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);padding:12px 10px 6px}
+.nav{position:relative;display:flex;flex-direction:column;gap:2px}
+.nav-pill{position:absolute;left:0;right:0;border-radius:var(--r-ctrl);background:var(--accent-gradient);box-shadow:var(--shadow-accent);transition:top .45s var(--ease-out),height .45s var(--ease-out);z-index:0}
+.nav a{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-ctrl);color:var(--text-2);text-decoration:none;font-weight:500;transition:color .25s}
+.nav a:hover{color:var(--text)}
+.nav a.active{color:var(--on-accent,#fff)}
+.nav .count{margin-left:auto;font-size:11px;min-width:22px;height:20px;padding:0 6px;border-radius:var(--r-pill);background:var(--surface-3);color:var(--text-2);display:grid;place-items:center}
+.nav a.active .count{background:rgba(255,255,255,.22);color:#fff}
+.sidebar .spacer{flex:1}
+.today{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:var(--r-inner);padding:12px}
+.today .t-label{font-size:11px;color:var(--text-3)} .today .t-val{font-weight:600;font-size:17px}
+
+/* ===== Main ===== */
+.main{display:flex;flex-direction:column;gap:var(--gap);padding:6px 10px 24px;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px}
+.search{flex:0 1 460px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:10px 14px;color:var(--text-3)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit}
+.search kbd{font:500 11px var(--font);background:var(--surface-3);color:var(--text-2);border-radius:6px;padding:2px 6px}
+.topbar .grow{flex:1}
+.date{display:flex;align-items:center;gap:8px;color:var(--text-2);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.icon-btn{width:38px;height:38px;border-radius:var(--r-ctrl);background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--text-2);position:relative;transition:background .2s,color .2s}
+.icon-btn:hover{background:var(--surface-3);color:var(--text)}
+.icon-btn .badge-dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.user{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:5px 12px 5px 5px}
+.avatar{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#FFB38A,#F46232);display:grid;place-items:center;font-weight:600;font-size:12px;color:#3a1406}
+.user .u-name{font-weight:500;font-size:13px;line-height:1.1}.user .u-role{font-size:11px;color:var(--text-3)}
+
+.greet{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.greet .hello{color:var(--text-3);font-size:13px;margin-bottom:4px}
+.greet h1{font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.greet .summary{color:var(--text-2);margin-top:6px}
+.greet .actions{margin-left:auto;display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:var(--r-ctrl);font-weight:500;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{background:var(--surface);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--surface-3)}
+.btn-primary{background:var(--accent-gradient);color:#fff;box-shadow:var(--shadow-accent)}
+.btn-primary:hover{box-shadow:0 14px 34px -8px rgba(244,98,50,.55)}
+.btn-block{width:100%;justify-content:center}
+.btn-soft{background:var(--accent-soft);color:var(--accent-hi)}
+
+/* ===== Grid & cards ===== */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
+.col{display:flex;flex-direction:column;gap:var(--gap);min-width:0}.col>.card:last-child{flex:1}
+.span-9{grid-column:span 9}.span-3{grid-column:span 3}
+.kpis{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:var(--gap)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--pad);box-shadow:var(--shadow-card);position:relative;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:13px;font-weight:500}
+.card-title{font-size:16px;font-weight:600;color:var(--text)}
+.kpi .value{font-size:30px;font-weight:600;margin:14px 0 12px}
+.kpi .foot{display:flex;align-items:center;gap:10px}
+.kpi .spark{margin-left:auto;width:90px;height:28px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:var(--r-pill)}
+.chip.pos{background:var(--pos-soft);color:var(--pos)}.chip.neg{background:var(--neg-soft);color:var(--neg)}
+.kpi.hero{background:var(--accent-gradient);border-color:transparent;box-shadow:var(--shadow-accent);color:#fff}
+.kpi.hero .card-head{color:rgba(255,255,255,.85)}
+.kpi.hero .value{font-size:36px}
+.kpi.hero .chip{background:rgba(255,255,255,.2);color:#fff}
+.kpi.hero .sub{font-size:12px;color:rgba(255,255,255,.85)}
+.progress{height:5px;border-radius:var(--r-pill);background:rgba(255,255,255,.22);margin-top:14px;overflow:hidden}
+.progress>i{display:block;height:100%;background:#fff;border-radius:inherit;width:0;transition:width 1.2s var(--ease-out)}
+
+.wallet{background:radial-gradient(120% 80% at 100% 0%,rgba(244,98,50,.18),transparent 55%),var(--surface)}
+.wallet .value{font-size:32px;font-weight:600;margin:6px 0 10px}
+.wallet .split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
+.wallet .split b{display:block;font-weight:600;margin-top:2px}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* chart card */
+.chart-top{display:flex;align-items:flex-start;gap:16px}
+.seg{margin-left:auto;display:flex;background:var(--surface-2);border-radius:var(--r-ctrl);padding:4px;position:relative}
+.seg button{position:relative;z-index:1;padding:6px 12px;border-radius:9px;font-size:12px;color:var(--text-2);transition:color .25s}
+.seg button.active{color:#111}
+.seg .seg-pill{position:absolute;top:4px;bottom:4px;border-radius:9px;background:#F4F4F5;transition:left .4s var(--ease-out),width .4s var(--ease-out)}
+.stats{display:flex;align-items:flex-end;gap:32px;margin:18px 0 16px;flex-wrap:wrap}
+.stats .big{font-size:32px;font-weight:600}
+.stats .s-label{font-size:11.5px;color:var(--text-3);margin-bottom:3px}
+.stats .s-val{font-weight:600}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.legend button{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--r-ctrl);background:var(--surface-2);font-size:12px;color:var(--text-2);transition:background .2s,color .2s}
+.legend button:hover{background:var(--surface-3);color:var(--text)}
+.legend button.active{background:var(--accent-gradient);color:#fff}
+.legend i{width:8px;height:8px;border-radius:3px}
+#lolli{width:100%;height:280px;display:block}
+
+/* gauge */
+.gauge-wrap{display:flex;align-items:center;gap:14px;margin-top:10px}
+#gauge{width:170px;height:170px;flex:none}
+.gauge-side{display:flex;flex-direction:column;gap:12px;font-size:12px}
+.gauge-side b{display:block;font-size:14px;margin-top:2px}
+
+@media (max-width:1200px){.span-9,.span-3{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.kpis{grid-template-columns:1fr}.greet .actions{margin-left:0}.search{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2 2 3 1-2 1-4 1-6z"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><svg class="i" style="color:#fff"><use href="#i-flame"/></svg></div>
+      <div><div class="brand-name" data-bind="brand">Ember Co.</div><div class="brand-sub" data-bind="brandSub">workspace</div></div>
+      <button class="icon-btn" aria-label="Collapse sidebar"><svg class="i"><use href="#i-panel"/></svg></button>
+    </div>
+    <button class="btn-new"><svg class="i" style="color:var(--accent)"><use href="#i-plus"/></svg>New<kbd>N</kbd></button>
+
+    <div class="nav-label">Sell</div>
+    <nav class="nav" id="nav">
+      <div class="nav-pill" id="navPill"></div>
+      <a href="#" class="active"><svg class="i"><use href="#i-home"/></svg>Overview</a>
+      <a href="#"><svg class="i"><use href="#i-trend"/></svg>Sales</a>
+      <a href="#"><svg class="i"><use href="#i-bag"/></svg>Orders<span class="count">28</span></a>
+      <a href="#"><svg class="i"><use href="#i-box"/></svg>Products<span class="count">3</span></a>
+      <a href="#"><svg class="i"><use href="#i-users"/></svg>Customers</a>
+      <div class="nav-label">Money &amp; team</div>
+      <a href="#"><svg class="i"><use href="#i-wallet"/></svg>Wallet<span class="count">2</span></a>
+      <a href="#"><svg class="i"><use href="#i-gift"/></svg>Bonus</a>
+      <a href="#"><svg class="i"><use href="#i-cal"/></svg>Events<span class="count">3</span></a>
+    </nav>
+    <div class="spacer"></div>
+    <nav class="nav">
+      <a href="#"><svg class="i"><use href="#i-gear"/></svg>Settings</a>
+      <a href="#"><svg class="i"><use href="#i-help"/></svg>Help</a>
+    </nav>
+    <div class="today">
+      <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--surface-3)" stroke-width="4"/><circle id="todayRing" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)" style="transition:stroke-dashoffset 1.2s var(--ease-out)"/><text x="22" y="26" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)" id="todayPct">0%</text></svg>
+      <div><div class="t-label">Today so far</div><div class="t-val num" id="todayVal">£0</div><div class="t-label" id="todaySub"></div></div>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+    <header class="topbar">
+      <label class="search"><svg class="i"><use href="#i-search"/></svg><input placeholder="Search orders, products, customers"><kbd>⌘K</kbd></label>
+      <div class="grow"></div>
+      <div class="date"><span class="dot"></span><span id="today"></span></div>
+      <button class="icon-btn" aria-label="Theme"><svg class="i"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg><span class="badge-dot"></span></button>
+      <div class="user"><div class="avatar">NC</div><div><div class="u-name">Nora Castellano</div><div class="u-role">Head of sales</div></div></div>
+    </header>
+
+    <section class="greet">
+      <div>
+        <div class="hello">Good morning, Nora</div>
+        <h1 data-bind="title">Ember Co. today</h1>
+        <div class="summary" id="summary"></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost"><svg class="i"><use href="#i-report"/></svg>Sales report</button>
+        <button class="btn btn-primary"><svg class="i"><use href="#i-plus"/></svg>New order</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="span-9 col">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <div class="chart-top">
+          <div><div class="card-title">Takings against target</div><div class="muted" style="font-size:12px;margin-top:3px">Every sale, every channel — ember means the day beat its target</div></div>
+          <div class="seg" id="seg"><div class="seg-pill"></div><button class="active" data-n="14">14 days</button><button data-n="30">30 days</button><button data-n="12">12 weeks</button></div>
+        </div>
+        <div class="stats">
+          <div><div class="s-label">Taken</div><div class="big num" id="taken">£0</div></div>
+          <div><div class="s-label">Beat target</div><div class="s-val num" id="beat"></div></div>
+          <div><div class="s-label">— Target</div><div class="s-val num" id="target"></div></div>
+          <div><div class="s-label">Best day</div><div class="s-val num" id="best"></div></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <svg id="lolli"></svg>
+      </div>
+
+      </div>
+      <div class="span-3 col">
+      <div class="card wallet">
+        <div class="card-head"><svg class="i" style="color:var(--accent)"><use href="#i-wallet"/></svg><span class="card-title">Wallet</span></div>
+        <div class="muted" style="margin-top:14px;font-size:12px">Ready to pay out</div>
+        <div class="value num" id="walletVal">£0</div>
+        <svg id="walletSpark" viewBox="0 0 240 50" style="width:100%;height:50px"></svg>
+        <div class="split">
+          <div><span class="faint" style="font-size:11.5px">Pending</span><b class="num" id="walletPending"></b></div>
+          <div><span class="faint" style="font-size:11.5px">Owed by stockists</span><b class="num" id="walletOwed"></b></div>
+        </div>
+        <div class="stack">
+          <button class="btn btn-primary btn-block"><svg class="i"><use href="#i-wallet"/></svg>Pay out</button>
+          <button class="btn btn-soft btn-block"><svg class="i"><use href="#i-alert"/></svg>2 overdue</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">November target</div>
+        <div class="muted" style="font-size:12px;margin-top:3px">20 days to go</div>
+        <div class="gauge-wrap">
+          <svg id="gauge" viewBox="0 0 200 200"></svg>
+          <div class="gauge-side">
+            <div class="muted">On pace for<b class="num" style="color:var(--pos)">£86k</b></div>
+            <div class="muted">Still to sell<b class="num">£55k</b></div>
+            <div class="muted">Per day needed<b class="num">£2,642</b></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ======================= DATA — replace with real data ======================= */
+const DATA = {
+  brand: "Ember Co.", brandSub: "workspace",
+  currency: "£",
+  summary: "£1,229 taken from 7 orders since midnight · 28 waiting to ship · 3 products running low",
+  today: { value: 1329, goal: 2800, orders: 7 },
+  kpis: [
+    { label: "Takings · November", value: 28524, money: true, delta: +12, sub: "34% of £84k", progress: .34, hero: true },
+    { label: "Orders", value: 224, delta: +1.8, trend: [5,7,6,8,7,9,8,10,9,11] },
+    { label: "Avg basket", value: 127.34, money: true, decimals: 2, delta: -3.4, trend: [9,7,8,6,9,7,8,6,7,6] },
+    { label: "Returns", value: 1.3, suffix: "%", decimals: 1, delta: +0.2, trend: [6,7,6,5,6,5,4,5,4,4] }
+  ],
+  wallet: { value: 14293.30, pending: 2506, owed: 15029, trend: [10,12,11,14,15,17,18,22,24,26,27,30] },
+  target: 2800,
+  channels: [
+    { name: "Web shop", color: "var(--series-1)" },
+    { name: "Stockists", color: "var(--series-2)" },
+    { name: "Markets", color: "var(--series-3)" },
+    { name: "Marketplace", color: "var(--series-4)" }
+  ]
+};
+/* ============================================================================ */
+
+const $ = s => document.querySelector(s);
+const fmt = (v, d = 0) => v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = (v, d = 0) => DATA.currency + fmt(v, d);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+/* count-up numbers */
+function countUp(node, to, { d = 0, prefix = "", suffix = "", dur = 1100 } = {}) {
+  const t0 = performance.now();
+  const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+    node.textContent = prefix + fmt(to * e, d) + suffix; if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* sparkline path */
+function spark(svg, pts, { w = 90, h = 28, color = "var(--text-2)", area = false } = {}) {
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = "";
+  const min = Math.min(...pts), max = Math.max(...pts), sx = w / (pts.length - 1);
+  const xy = pts.map((v, i) => [i * sx, h - 3 - (v - min) / (max - min || 1) * (h - 6)]);
+  let d = `M${xy[0]}`; for (let i = 1; i < xy.length; i++) { const [x0, y0] = xy[i - 1], [x1, y1] = xy[i], cx = (x0 + x1) / 2; d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+  if (area) { const g = el("linearGradient", { id: "wg", x1: 0, y1: 0, x2: 0, y2: 1 }, el("defs", {}, svg));
+    el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": .18 }, g); el("stop", { offset: 1, "stop-color": "#fff", "stop-opacity": 0 }, g);
+    el("path", { d: d + ` L${w},${h} L0,${h} Z`, fill: "url(#wg)" }, svg); }
+  const p = el("path", { d, fill: "none", stroke: color, "stroke-width": 1.8, "stroke-linecap": "round" }, svg);
+  const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 1.2s var(--ease-out)"; p.style.strokeDashoffset = 0;
+  if (area) el("circle", { cx: xy.at(-1)[0] - 2, cy: xy.at(-1)[1], r: 3.5, fill: "#fff" }, svg);
+}
+
+/* ---------- header + greeting ---------- */
+document.querySelectorAll("[data-bind=brand]").forEach(n => n.textContent = DATA.brand);
+$("[data-bind=brandSub]").textContent = DATA.brandSub;
+$("[data-bind=title]").textContent = DATA.brand + " today";
+$("#summary").textContent = DATA.summary;
+$("#today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+/* ---------- today ring ---------- */
+const tp = Math.min(1, DATA.today.value / DATA.today.goal);
+requestAnimationFrame(() => $("#todayRing").style.strokeDashoffset = 113.1 * (1 - tp));
+countUp($("#todayPct"), tp * 100, { suffix: "%" });
+countUp($("#todayVal"), DATA.today.value, { prefix: DATA.currency });
+$("#todaySub").textContent = `${DATA.today.orders} orders · goal ${money(DATA.today.goal)}`;
+
+/* ---------- KPI cards ---------- */
+DATA.kpis.forEach(k => {
+  const c = document.createElement("div"); c.className = "card kpi" + (k.hero ? " hero" : "");
+  const up = k.delta >= 0;
+  c.innerHTML = `<div class="card-head"><svg class="i"><use href="#i-${k.hero ? "flame" : "trend"}"/></svg>${k.label}</div>
+    <div class="value num">0</div>
+    <div class="foot"><span class="chip ${up ? "pos" : "neg"}">${up ? "▲" : "▼"} ${Math.abs(k.delta)}%</span>
+    ${k.hero ? `<span class="sub">${k.sub}</span>` : `<svg class="spark"></svg>`}</div>
+    ${k.hero ? `<div class="progress"><i></i></div>` : ""}`;
+  $("#kpis").appendChild(c);
+  countUp(c.querySelector(".value"), k.value, { d: k.decimals || 0, prefix: k.money ? DATA.currency : "", suffix: k.suffix || "" });
+  if (k.hero) requestAnimationFrame(() => setTimeout(() => c.querySelector(".progress i").style.width = k.progress * 100 + "%", 50));
+  else spark(c.querySelector(".spark"), k.trend);
+});
+
+/* ---------- wallet ---------- */
+countUp($("#walletVal"), DATA.wallet.value, { d: 2, prefix: DATA.currency });
+$("#walletPending").textContent = money(DATA.wallet.pending);
+$("#walletOwed").textContent = money(DATA.wallet.owed);
+spark($("#walletSpark"), DATA.wallet.trend, { w: 240, h: 50, color: "#fff", area: true });
+
+/* ---------- legend chips ---------- */
+const legend = $("#legend");
+[{ name: "All" }, ...DATA.channels].forEach((ch, i) => {
+  const b = document.createElement("button"); if (i === 0) b.className = "active";
+  b.innerHTML = (ch.color ? `<i style="background:${ch.color}"></i>` : "") + ch.name;
+  b.onclick = () => { legend.querySelectorAll("button").forEach(x => x.classList.remove("active")); b.classList.add("active"); drawLolli(curN); };
+  legend.appendChild(b);
+});
+
+/* ---------- lollipop chart ---------- */
+let curN = 14;
+function series(n) { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: n }, () => Math.round(1400 + r() * 2900)); }
+function drawLolli(n) {
+  curN = n; const svg = $("#lolli"); svg.innerHTML = "";
+  const W = svg.clientWidth || 800, H = 280, padL = 46, padB = 26, padT = 12;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const vals = series(n), max = 5000, y = v => padT + (H - padT - padB) * (1 - v / max);
+  const sx = (W - padL - 16) / n;
+  for (let t = 0; t <= max; t += 1250) {
+    if (Math.abs(t - DATA.target) < 450) { el("line", { x1: padL, x2: W - 8, y1: y(t), y2: y(t), stroke: "var(--grid)" }, svg); continue; }
+    el("line", { x1: padL, x2: W - 8, y1: y(t), y2: y(t), stroke: "var(--grid)" }, svg);
+    const tx = el("text", { x: padL - 10, y: y(t) + 4, "text-anchor": "end", "font-size": 10.5, fill: "var(--text-3)" }, svg);
+    tx.textContent = t ? DATA.currency + t / 1000 + "k" : "0";
+  }
+  const T = DATA.target;
+  el("line", { x1: padL, x2: W - 8, y1: y(T), y2: y(T), stroke: "var(--accent)", "stroke-dasharray": "4 5", "stroke-opacity": .7 }, svg);
+  el("rect", { x: 2, y: y(T) - 10, width: 40, height: 20, rx: 6, fill: "var(--accent)" }, svg);
+  const tt = el("text", { x: 22, y: y(T) + 4, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: "#fff" }, svg);
+  tt.textContent = DATA.currency + (T / 1000).toFixed(1) + "k";
+
+  vals.forEach((v, i) => {
+    const x = padL + sx * (i + .5), hit = v >= T, last = i === n - 1;
+    const col = hit ? "var(--accent)" : "var(--series-miss)";
+    const g = el("g", { style: `opacity:0;transition:opacity .4s ${i * 35}ms` }, svg);
+    const stem = el("line", { x1: x, x2: x, y1: y(0), y2: y(0), stroke: hit ? "url(#stemHit)" : "url(#stemMiss)", "stroke-width": n > 20 ? 3 : 4, "stroke-linecap": "round" }, g);
+    const head = el("circle", { cx: x, cy: y(0), r: n > 20 ? 4 : 6, fill: last ? "#fff" : col, stroke: hit ? "rgba(244,98,50,.35)" : "transparent", "stroke-width": 4 }, g);
+    const tip = el("title", {}, g); tip.textContent = money(v);
+    requestAnimationFrame(() => setTimeout(() => {
+      g.style.opacity = 1;
+      [stem, head].forEach(e => e.style.transition = `all .9s cubic-bezier(.22,1,.36,1) ${i * 35}ms`);
+      stem.setAttribute("y1", y(v)); head.setAttribute("cy", y(v));
+    }, 30));
+  });
+  const defs = el("defs", {}, svg);
+  [["stemHit", "#F46232"], ["stemMiss", "#5A5D61"]].forEach(([id, c]) => {
+    const lg = el("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1: 0, y1: y(max), x2: 0, y2: y(0) }, defs);
+    el("stop", { offset: 0, "stop-color": c }, lg); el("stop", { offset: 1, "stop-color": c, "stop-opacity": .12 }, lg);
+  });
+  const total = vals.reduce((a, b) => a + b, 0), best = Math.max(...vals);
+  countUp($("#taken"), total, { prefix: DATA.currency });
+  $("#beat").textContent = `${vals.filter(v => v >= T).length} of ${n} days`;
+  $("#target").textContent = money(T) + " / day";
+  $("#best").textContent = money(best);
+}
+
+/* ---------- segmented control with sliding pill ---------- */
+const seg = $("#seg"), segPill = seg.querySelector(".seg-pill");
+function moveSeg(btn) { segPill.style.left = btn.offsetLeft + "px"; segPill.style.width = btn.offsetWidth + "px"; }
+seg.querySelectorAll("button").forEach(b => b.onclick = () => {
+  seg.querySelectorAll("button").forEach(x => x.classList.remove("active")); b.classList.add("active"); moveSeg(b); drawLolli(+b.dataset.n);
+});
+
+/* ---------- sidebar sliding pill (leading edge first, trailing edge catches up) ---------- */
+const navPill = $("#navPill");
+function moveNav(a, instant) {
+  const prevTop = parseFloat(navPill.style.top || a.offsetTop), prevH = parseFloat(navPill.style.height || a.offsetHeight);
+  const to = a.offsetTop, h = a.offsetHeight;
+  if (instant) { navPill.style.transition = "none"; navPill.style.top = to + "px"; navPill.style.height = h + "px"; navPill.offsetHeight; navPill.style.transition = ""; return; }
+  const down = to > prevTop;
+  // stretch: leading edge goes first
+  navPill.style.transition = "top .22s var(--ease-io), height .22s var(--ease-io)";
+  if (down) { navPill.style.height = (to + h - prevTop) + "px"; }
+  else { navPill.style.top = to + "px"; navPill.style.height = (prevTop + prevH - to) + "px"; }
+  // then trailing edge catches up
+  setTimeout(() => { navPill.style.transition = "top .3s var(--ease-out), height .3s var(--ease-out)"; navPill.style.top = to + "px"; navPill.style.height = h + "px"; }, 200);
+}
+document.querySelectorAll("#nav a").forEach(a => a.onclick = e => {
+  e.preventDefault(); document.querySelectorAll("#nav a").forEach(x => x.classList.remove("active")); a.classList.add("active"); moveNav(a);
+});
+
+/* ---------- radial tick gauge ---------- */
+function drawGauge(pct) {
+  const svg = $("#gauge"), cx = 100, cy = 100, R1 = 78, R2 = 94, N = 60, start = -225, sweep = 270;
+  svg.innerHTML = "";
+  for (let i = 0; i < N; i++) {
+    const a = (start + sweep * i / (N - 1)) * Math.PI / 180, on = i / (N - 1) <= pct;
+    el("line", { x1: cx + R1 * Math.cos(a), y1: cy + R1 * Math.sin(a), x2: cx + R2 * Math.cos(a), y2: cy + R2 * Math.sin(a),
+      stroke: on ? "var(--accent)" : "var(--surface-3)", "stroke-width": 3.2, "stroke-linecap": "round",
+      style: `opacity:0;transition:opacity .25s ${i * 14}ms` }, svg);
+  }
+  const t = el("text", { x: cx, y: cy + 8, "text-anchor": "middle", "font-size": 34, "font-weight": 600, fill: "var(--text)" }, svg);
+  const s = el("text", { x: cx, y: cy + 28, "text-anchor": "middle", "font-size": 11, fill: "var(--text-3)" }, svg); s.textContent = "of £84k goal";
+  countUp(t, pct * 100, { suffix: "%" });
+  requestAnimationFrame(() => svg.querySelectorAll("line").forEach(l => l.style.opacity = 1));
+}
+
+/* ---------- init ---------- */
+window.addEventListener("load", () => {
+  moveNav(document.querySelector("#nav a.active"), true);
+  moveSeg(seg.querySelector("button.active"));
+  drawLolli(14); drawGauge(.34);
+});
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawLolli(curN); moveSeg(seg.querySelector("button.active")); moveNav(document.querySelector("#nav a.active"), true); }, 150); });
+</script>
+</body>
+</html>
