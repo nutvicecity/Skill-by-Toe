@@ -7,8 +7,11 @@
 | Skill | เรียกใช้ด้วย | ใช้ทำอะไร |
 |---|---|---|
 | [`ember-dashboard`](skills/ember-dashboard/SKILL.md) | "ใช้ธีม Ember", "dashboard ธีมส้มดำ" | ธีม dashboard โทนดำ (charcoal) + ส้มถ่านไฟ (ember orange), มี tokens, template HTML พร้อมใช้, สเปกคอมโพเนนต์, กราฟ lollipop/gauge และ motion |
+| [`industrial-3d`](skills/industrial-3d/SKILL.md) | "ใช้ธีม Industrial 3D", "ธีม 3D โลหะ ส้ม-เทา" | ธีม UI แนวแผงเครื่องจักร 3D: พื้นโลหะเทา + กราไฟต์ + ส้มสัญญาณ, ปุ่มนูน, ช่องกรอกจม, จอตัวเลขในกรอบเงินมีน็อต, tokens + คอมโพเนนต์ CSS, template, ตัวอย่างจริง (HydroPulse) |
 
 ![Ember dashboard](skills/ember-dashboard/assets/preview.png)
+
+![Industrial 3D](skills/industrial-3d/assets/preview.png)
 
 ## โครงสร้าง
 ```

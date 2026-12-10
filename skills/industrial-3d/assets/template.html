@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Industrial 3D — template</title>
+<link rel="stylesheet" href="tokens.css">
+<style>.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 48px;display:grid;gap:22px}.row{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}h2{margin:0 0 12px;font-size:1.05rem}.btns{display:flex;flex-wrap:wrap;gap:12px}</style>
+</head><body class="i3">
+<header class="i3-topbar"><b style="font-size:1.1rem">Brand</b>
+  <span class="i3-seg" role="tablist"><button role="tab" aria-selected="true">แดชบอร์ด</button><button role="tab" aria-selected="false">ระบบจัดเก็บ</button></span>
+  <span style="margin-left:auto" class="i3-chip"><i class="i3-led"></i> ออนไลน์</span></header>
+<main class="wrap">
+  <section class="row">
+    <div class="i3-bezel"><div class="i3-display"><div class="label">รายได้เดือนนี้</div><div class="value">฿81,250</div><div class="up">▲ 12% จากเดือนก่อน</div></div></div>
+    <div class="i3-bezel"><div class="i3-display"><div class="label">น้ำสูญเสีย (NRW)</div><div class="value">12.4%</div><div class="down">▼ เป้าหมาย &lt; 15%</div></div></div>
+    <div class="i3-bezel"><div class="i3-display"><div class="label">ค้างชำระ</div><div class="value">48 ครัวเรือน</div><div class="label">รวม ฿12,400</div></div></div>
+  </section>
+  <section class="i3-panel"><h2>ปุ่ม</h2>
+    <div class="btns"><button class="i3-key signal">บันทึก</button><button class="i3-key">ยกเลิก</button><button class="i3-key dark">ซิงก์ข้อมูล</button><button class="i3-key" disabled>ปิดใช้งาน</button></div></section>
+  <section class="row">
+    <div class="i3-panel"><h2>ช่องกรอก</h2><input class="i3-input" placeholder="ค้นหาเลขสมาชิก / ชื่อ"></div>
+    <div class="i3-panel"><h2>ความคืบหน้า</h2><div class="i3-track"><i style="width:68%"></i></div><p style="margin:10px 0 0">จดแล้ว 68%</p></div>
+    <div class="i3-panel" style="display:flex;align-items:center;gap:16px"><div class="i3-dial"><span>85%</span></div><div><span class="i3-chip dark">เป้าหมาย</span><p style="margin:8px 0 0">เก็บเงินได้</p></div></div>
+  </section>
+</main>
+<nav class="i3-tabbar" style="max-width:420px;margin:0 auto;border-radius:18px 18px 0 0"><button aria-selected="true">หน้าแรก</button><button aria-selected="false">ใช้น้ำ</button><button aria-selected="false">แจ้งซ่อม</button><button aria-selected="false">โปรไฟล์</button></nav>
+</body></html>
