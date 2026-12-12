@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soft Neumorphic — template</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;display:grid;gap:40px}
+section>h2{margin:0 0 16px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--nm-line);padding-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:center}.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start}
+.sw{width:84px;height:84px}.lv{padding:8px 14px;border-radius:12px;font-size:.78rem;font-weight:600;background:var(--nm-bg)}
+</style></head><body class="nm">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</defs></svg>
+<main class="wrap">
+<section><h2>Foundations</h2>
+ <div class="row"><div class="nm-base sw"></div><div class="nm-raised sw"></div><div class="nm-inset sw"></div><div class="nm-pressed sw"></div>
+  <span style="width:24px"></span><span class="lv">L1 Flat</span><span class="lv nm-e2">L2 Hover</span><span class="lv nm-raised">L3 Raised</span><span class="lv nm-e4">L4 Modal</span><span class="lv nm-e5">L5 Popover</span></div>
+ <div class="row" style="margin-top:20px;gap:16px">
+  <span class="nm-raised" style="width:48px;height:48px;border-radius:4px"></span><span class="nm-raised" style="width:48px;height:48px;border-radius:8px"></span><span class="nm-raised" style="width:48px;height:48px;border-radius:12px"></span><span class="nm-raised" style="width:48px;height:48px;border-radius:16px"></span><span class="nm-raised" style="width:48px;height:48px;border-radius:24px"></span>
+  <span style="width:24px"></span><svg class="nm-icon sm" style="color:var(--nm-teal)"><use href="#i-gear"/></svg><svg class="nm-icon" style="color:var(--nm-teal)"><use href="#i-user"/></svg><svg class="nm-icon lg" style="color:var(--nm-teal)"><use href="#i-search"/></svg></div>
+</section>
+<section><h2>Controls</h2>
+ <div class="row"><button class="nm-btn">Submit Now</button><button class="nm-btn is-pressed"><i class="nm-spin"></i>Sending…</button><button class="nm-btn" disabled>Not Available</button><button class="nm-btn secondary">Cancel</button></div>
+ <div class="grid" style="margin-top:24px">
+  <div class="nm-field"><label class="nm-label" for="e1">Email Address</label><input id="e1" class="nm-input" placeholder="Email Address"><span class="nm-help">Helper: Enter a valid email</span></div>
+  <div class="nm-field"><label class="nm-label" for="e2">Email Address</label><input id="e2" class="nm-input" aria-invalid="true" value="toe@" aria-describedby="e2h"><span id="e2h" class="nm-error">Error: Invalid email format</span></div>
+  <div style="display:grid;gap:10px"><label class="nm-check"><input type="checkbox" checked>Option 1</label><label class="nm-check"><input type="checkbox">Option 2</label></div>
+  <div style="display:grid;gap:10px"><label class="nm-radio"><input type="radio" name="r" checked>Option 1</label><label class="nm-radio"><input type="radio" name="r">Option 2</label></div>
+  <div style="display:grid;gap:14px"><label class="nm-switch"><input type="checkbox" role="switch" checked><span>ON</span></label><label class="nm-switch"><input type="checkbox" role="switch"><span>OFF</span></label></div>
+  <div><label class="nm-label" for="sl">Slider</label><input id="sl" class="nm-slider" type="range" value="75" style="--v:75%" oninput="this.style.setProperty('--v',this.value+'%')"></div>
+ </div>
+</section>
+<section><h2>Navigation</h2>
+ <div class="row" style="gap:32px">
+  <div class="nm-tabs" role="tablist"><button role="tab" aria-selected="true">Overview</button><button role="tab" aria-selected="false">Details</button><button role="tab" aria-selected="false">Settings</button></div>
+  <nav class="nm-crumbs" aria-label="Breadcrumb"><a href="#">Home</a><i>/</i><a href="#">Categories</a><i>/</i><a href="#">Product Details</a><i>/</i><span aria-current="page">Edit</span></nav>
+  <div class="nm-pager"><button disabled>PREV</button><button>1</button><button aria-current="page">2</button><button>3</button><button>4</button><button>NEXT</button></div>
+ </div>
+ <ol class="nm-steps" style="margin-top:28px;max-width:560px"><li class="done">Account</li><li class="current">Details</li><li>Review</li><li>Payment</li></ol>
+</section>
+<section><h2>Data display</h2>
+ <div class="grid">
+  <div class="nm-card"><svg class="nm-icon lg" style="color:var(--nm-teal)"><use href="#i-gear"/></svg><h3>Product Name</h3><p>Short description here</p><div><button class="nm-btn" style="min-height:36px;padding:0 18px">View More</button></div></div>
+  <ul class="nm-list"><li aria-selected="true"><span class="nm-avatar" style="width:36px;height:36px">A</span><span><b>Artist Name</b><small>Short description here</small></span></li><li><span class="nm-avatar" style="width:36px;height:36px">B</span><span><b>Brand Name</b><small>Short description here</small></span></li></ul>
+  <div style="display:grid;gap:18px"><div class="row" style="gap:8px"><span class="nm-badge solid">New</span><span class="nm-badge">Beta</span><span class="nm-badge ok">Paid</span><span class="nm-badge warn">Due</span><span class="nm-badge bad">Failed</span></div>
+   <div class="row" style="gap:14px"><span class="nm-avatar ring">T</span><span class="nm-avatar">K</span><span class="nm-tooltip">More Info</span></div></div>
+ </div>
+ <table class="nm-table" style="margin-top:24px"><thead><tr><th>Name (A–Z)</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td>Alpha</td><td>2026-12-01</td><td><span class="nm-badge ok">Paid</span></td><td>View</td></tr></tbody></table>
+</section>
+<section><h2>Feedback</h2>
+ <div class="grid">
+  <div class="nm-modal" role="dialog" aria-labelledby="mt"><svg class="nm-icon lg" style="color:var(--nm-warn);width:44px;height:44px"><use href="#i-warn"/></svg><h3 id="mt" style="margin:0">Delete Account?</h3><p style="margin:0;color:var(--nm-muted)">Are you sure?</p><div class="row" style="gap:12px;flex-wrap:nowrap"><button class="nm-btn secondary" style="padding:0 18px">Cancel</button><button class="nm-btn" style="padding:0 18px">Delete</button></div></div>
+  <div style="display:grid;gap:14px"><div class="nm-toast" role="status"><svg class="nm-icon" style="color:var(--nm-teal)"><use href="#i-check"/></svg>Success: File uploaded</div><div class="nm-toast info" role="status"><svg class="nm-icon" style="color:var(--nm-teal-soft)"><use href="#i-info"/></svg>Info: Updates available</div>
+   <div class="nm-alert" role="alert"><svg class="nm-icon"><use href="#i-info"/></svg><span><b>Important:</b> System maintenance scheduled</span></div></div>
+  <div style="display:grid;gap:18px"><div><div class="row" style="justify-content:space-between;gap:0;font-size:.8rem;margin-bottom:6px"><span>Linear progress</span><span>50%</span></div><div class="nm-progress" role="progressbar" aria-valuenow="50"><i style="width:50%"></i></div></div>
+   <i class="nm-spin" style="color:var(--nm-teal);width:28px;height:28px"></i><div class="nm-skeleton"><i></i><i></i><i style="width:60%"></i></div></div>
+  <div class="nm-empty"><svg class="nm-icon lg" style="width:48px;height:48px"><use href="#i-search"/></svg><b style="color:var(--nm-ink)">No Results Found</b><button class="nm-btn" style="min-height:34px;padding:0 18px">Clear Filters</button></div>
+ </div>
+</section>
+</main></body></html>
