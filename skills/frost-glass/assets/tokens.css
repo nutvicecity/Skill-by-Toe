@@ -1,0 +1,275 @@
+/* Frost Glass — design tokens + components
+   Soft frosted-glass UI on a light grey page: thick rounded glass rims,
+   gentle highlights, low contrast, one soft-blue accent.
+   Class prefix: fg-   ·   Put class="fg" on <body> (or any wrapper). */
+
+:root {
+  /* Page */
+  --fg-page:        #E8E9EC;
+  --fg-page-grad:   radial-gradient(120% 80% at 50% 0%, #F3F4F6 0%, #E8E9EC 55%, #DFE1E5 100%);
+
+  /* Glass surfaces */
+  --fg-glass:       rgba(255, 255, 255, 0.38);  /* clear glass (search, tab bar, card) */
+  --fg-glass-frost: rgba(255, 255, 255, 0.62);  /* frosted white (secondary button, seg off) */
+  --fg-glass-solid: #F5F6F8;                    /* fallback when blur/transparency is off */
+  --fg-blur:        blur(18px) saturate(160%);
+
+  /* Rim + depth (the "thick glass edge" look) */
+  --fg-rim:         rgba(255, 255, 255, 0.95);
+  --fg-rim-line:    rgba(160, 168, 180, 0.35);  /* faint outer hairline so glass reads on grey */
+  --fg-shadow:
+      inset 0 1.5px 0 rgba(255,255,255,.95),     /* top highlight */
+      inset 0 -2px 3px rgba(40,50,70,.06),        /* lower inner edge */
+      inset 0 0 0 1.5px rgba(255,255,255,.55),    /* glass thickness */
+      0 1px 2px rgba(30,40,60,.06),
+      0 10px 28px -6px rgba(30,40,60,.16);        /* soft drop */
+  --fg-shadow-sm:
+      inset 0 1px 0 rgba(255,255,255,.95),
+      inset 0 0 0 1px rgba(255,255,255,.5),
+      0 1px 2px rgba(30,40,60,.06),
+      0 6px 16px -6px rgba(30,40,60,.16);
+  --fg-shadow-press:
+      inset 0 2px 6px rgba(40,50,70,.14),
+      inset 0 0 0 1px rgba(255,255,255,.5);
+
+  /* Accent — soft blue */
+  --fg-accent:       #6E93D6;                    /* switch knob, indicators */
+  --fg-accent-ink:   #2F5BA8;                    /* blue text on light (≥ 4.5:1) */
+  --fg-accent-glass: linear-gradient(180deg, rgba(160,190,238,.78) 0%, rgba(116,154,218,.70) 100%);
+  --fg-accent-tint:  rgba(124, 160, 222, 0.42);  /* selected segment */
+  --fg-accent-glow:  rgba(110, 147, 214, 0.38);
+
+  /* Text */
+  --fg-text:   #121418;
+  --fg-text-2: #4F5662;
+  --fg-text-3: #6B7280;   /* placeholder / icons — 4.6:1 on #F5F6F8 */
+
+  /* Focus */
+  --fg-focus: 0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px rgba(47,91,168,.55);
+
+  /* Radius */
+  --fg-r-pill: 999px;
+  --fg-r-card: 30px;
+  --fg-r-inner: 18px;
+
+  /* Sizes */
+  --fg-h:    56px;  /* buttons, segmented */
+  --fg-h-lg: 64px;  /* search */
+  --fg-h-sm: 44px;  /* compact; still ≥ 44px touch target */
+
+  /* Type */
+  --fg-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "IBM Plex Sans Thai", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+
+  /* Motion */
+  --fg-ease: cubic-bezier(.22, 1, .36, 1);
+  --fg-dur:  .28s;
+}
+
+/* ---------- Dark mode ---------- */
+/* Force with <html data-theme="dark">, or follow the OS (block below). <html data-theme="light"> opts out. */
+:root[data-theme="dark"] {
+  --fg-page:        #15171B;
+  --fg-page-grad:   radial-gradient(120% 80% at 50% 0%, #22252B 0%, #15171B 60%, #0F1114 100%);
+  --fg-glass:       rgba(255, 255, 255, 0.06);
+  --fg-glass-frost: rgba(255, 255, 255, 0.11);
+  --fg-glass-solid: #24272D;
+  --fg-rim:         rgba(255, 255, 255, 0.16);
+  --fg-rim-line:    rgba(255, 255, 255, 0.10);
+  --fg-shadow:
+      inset 0 1px 0 rgba(255,255,255,.18),
+      inset 0 0 0 1.5px rgba(255,255,255,.07),
+      0 12px 30px -8px rgba(0,0,0,.6);
+  --fg-shadow-sm:
+      inset 0 1px 0 rgba(255,255,255,.16),
+      inset 0 0 0 1px rgba(255,255,255,.06),
+      0 6px 16px -6px rgba(0,0,0,.55);
+  --fg-accent:       #8AB0F0;
+  --fg-accent-ink:   #A9C6FA;
+  --fg-accent-glass: linear-gradient(180deg, rgba(120,160,230,.55) 0%, rgba(80,120,200,.48) 100%);
+  --fg-accent-tint:  rgba(120, 160, 230, 0.30);
+  --fg-text:   #F2F3F5;
+  --fg-text-2: #B4BAC4;
+  --fg-text-3: #8E95A1;
+  --fg-focus: 0 0 0 3px rgba(21,23,27,.9), 0 0 0 6px rgba(169,198,250,.7);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fg-page:        #15171B;
+    --fg-page-grad:   radial-gradient(120% 80% at 50% 0%, #22252B 0%, #15171B 60%, #0F1114 100%);
+    --fg-glass:       rgba(255, 255, 255, 0.06);
+    --fg-glass-frost: rgba(255, 255, 255, 0.11);
+    --fg-glass-solid: #24272D;
+    --fg-rim:         rgba(255, 255, 255, 0.16);
+    --fg-rim-line:    rgba(255, 255, 255, 0.10);
+    --fg-shadow:
+        inset 0 1px 0 rgba(255,255,255,.18),
+        inset 0 0 0 1.5px rgba(255,255,255,.07),
+        0 12px 30px -8px rgba(0,0,0,.6);
+    --fg-shadow-sm:
+        inset 0 1px 0 rgba(255,255,255,.16),
+        inset 0 0 0 1px rgba(255,255,255,.06),
+        0 6px 16px -6px rgba(0,0,0,.55);
+    --fg-accent:       #8AB0F0;
+    --fg-accent-ink:   #A9C6FA;
+    --fg-accent-glass: linear-gradient(180deg, rgba(120,160,230,.55) 0%, rgba(80,120,200,.48) 100%);
+    --fg-accent-tint:  rgba(120, 160, 230, 0.30);
+    --fg-text:   #F2F3F5;
+    --fg-text-2: #B4BAC4;
+    --fg-text-3: #8E95A1;
+    --fg-focus: 0 0 0 3px rgba(21,23,27,.9), 0 0 0 6px rgba(169,198,250,.7);
+  }
+}
+
+/* ---------- Base ---------- */
+.fg {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fg-page-grad), var(--fg-page);
+  background-attachment: fixed;
+  color: var(--fg-text);
+  font-family: var(--fg-font);
+  -webkit-font-smoothing: antialiased;
+}
+.fg *, .fg *::before, .fg *::after { box-sizing: border-box; }
+
+/* Shared glass material */
+.fg-glass, .fg-btn, .fg-search, .fg-seg, .fg-switch-track, .fg-tabbar, .fg-card, .fg-input {
+  background: var(--fg-glass);
+  -webkit-backdrop-filter: var(--fg-blur);
+          backdrop-filter: var(--fg-blur);
+  border: 1px solid var(--fg-rim-line);
+  box-shadow: var(--fg-shadow);
+}
+
+/* ---------- Buttons ---------- */
+.fg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--fg-h); padding: 0 34px;
+  border-radius: var(--fg-r-pill);
+  background: var(--fg-glass-frost);
+  color: var(--fg-text);
+  font: 600 19px/1 var(--fg-font); letter-spacing: -.01em;
+  cursor: pointer;
+  transition: transform var(--fg-dur) var(--fg-ease), box-shadow var(--fg-dur) var(--fg-ease), background var(--fg-dur);
+}
+.fg-btn:hover  { transform: translateY(-1px); }
+.fg-btn:active { transform: translateY(1px) scale(.99); box-shadow: var(--fg-shadow-press); }
+.fg-btn.primary {
+  background: var(--fg-accent-glass);
+  box-shadow: var(--fg-shadow), 0 10px 24px -8px var(--fg-accent-glow);
+}
+.fg-btn.ghost { background: var(--fg-glass); }
+.fg-btn.sm { min-height: var(--fg-h-sm); padding: 0 22px; font-size: 16px; }
+.fg-btn:disabled, .fg-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+
+/* ---------- Search / input ---------- */
+.fg-search {
+  display: flex; align-items: center; gap: 12px;
+  min-height: var(--fg-h-lg); padding: 0 24px;
+  border-radius: var(--fg-r-pill);
+}
+.fg-search svg { width: 24px; height: 24px; flex: none; stroke: var(--fg-text-3); }
+.fg-search input, .fg-input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  color: var(--fg-text); font: 400 20px/1.2 var(--fg-font);
+}
+.fg-search input::placeholder, .fg-input::placeholder { color: var(--fg-text-3); }
+.fg-input { min-height: var(--fg-h); padding: 0 22px; border-radius: var(--fg-r-pill); border: 1px solid var(--fg-rim-line); }
+.fg-search:focus-within, .fg-input:focus { box-shadow: var(--fg-shadow), var(--fg-focus); }
+
+/* ---------- Segmented control ---------- */
+.fg-seg {
+  display: inline-flex; padding: 0; overflow: hidden;
+  min-height: var(--fg-h); border-radius: var(--fg-r-pill);
+  background: var(--fg-glass-frost);
+}
+.fg-seg > button {
+  flex: 1; min-width: 110px; padding: 0 26px; border: 0; cursor: pointer;
+  background: transparent; color: var(--fg-text);
+  font: 500 19px/1 var(--fg-font);
+  transition: background var(--fg-dur) var(--fg-ease);
+}
+.fg-seg > button[aria-selected="true"], .fg-seg > button[aria-pressed="true"] {
+  background: var(--fg-accent-tint);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+  font-weight: 600;
+}
+
+/* ---------- Switch ---------- */
+.fg-switch { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font: 500 15px/1.2 var(--fg-font); color: var(--fg-text); }
+.fg-switch.row { flex-direction: row; gap: 12px; }
+.fg-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fg-switch-track {
+  position: relative; width: 84px; height: 48px; border-radius: var(--fg-r-pill);
+  transition: background var(--fg-dur) var(--fg-ease);
+}
+.fg-switch-track::after {           /* knob */
+  content: ""; position: absolute; top: 5px; left: 5px;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(180deg, #FFFFFF 0%, #ECEEF1 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30,40,60,.18), 0 4px 10px rgba(30,40,60,.18);
+  transition: transform var(--fg-dur) var(--fg-ease), background var(--fg-dur);
+}
+.fg-switch input:checked + .fg-switch-track { background: var(--fg-accent-tint); }
+.fg-switch input:checked + .fg-switch-track::after {
+  transform: translateX(36px);
+  background: linear-gradient(180deg, #86A8E3 0%, var(--fg-accent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 12px var(--fg-accent-glow);
+}
+.fg-switch input:focus-visible + .fg-switch-track { box-shadow: var(--fg-shadow), var(--fg-focus); }
+
+/* ---------- Tab bar ---------- */
+.fg-tabbar {
+  display: inline-flex; align-items: center; gap: 0;
+  min-height: var(--fg-h); padding: 0 10px; border-radius: var(--fg-r-pill);
+}
+.fg-tabbar > a, .fg-tabbar > button {
+  position: relative; padding: 0 22px; min-height: var(--fg-h-sm);
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; background: none; color: var(--fg-text-2); text-decoration: none;
+  font: 500 18px/1 var(--fg-font); cursor: pointer;
+}
+.fg-tabbar > * + *::before {        /* thin divider */
+  content: ""; position: absolute; left: 0; top: 30%; height: 40%; width: 1px;
+  background: rgba(120,128,140,.30);
+}
+.fg-tabbar > [aria-current="page"], .fg-tabbar > [aria-selected="true"] { color: var(--fg-text); font-weight: 600; }
+.fg-tabbar > [aria-current="page"]::after, .fg-tabbar > [aria-selected="true"]::after {
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 18px; height: 3px; margin-left: -9px;
+  border-radius: 3px; background: var(--fg-accent);
+}
+
+/* ---------- Card ---------- */
+.fg-card {
+  padding: 30px 34px; border-radius: var(--fg-r-card);
+}
+.fg-card h2, .fg-card .title { margin: 0 0 10px; font: 600 26px/1.2 var(--fg-font); letter-spacing: -.015em; color: var(--fg-text); }
+.fg-card p { margin: 0; font: 400 18px/1.5 var(--fg-font); color: var(--fg-text-2); }
+.fg-card.inner { border-radius: var(--fg-r-inner); padding: 18px 20px; box-shadow: var(--fg-shadow-sm); }
+
+/* ---------- Focus (all interactive) ---------- */
+.fg-btn:focus-visible, .fg-seg > button:focus-visible, .fg-tabbar > *:focus-visible {
+  outline: none; box-shadow: var(--fg-shadow), var(--fg-focus);
+}
+.fg-seg > button:focus-visible { box-shadow: inset 0 0 0 3px rgba(47,91,168,.55); }
+
+/* ---------- Fallbacks ---------- */
+/* No backdrop-filter (old browsers): make glass opaque enough to read. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fg-glass, .fg-btn, .fg-search, .fg-seg, .fg-switch-track, .fg-tabbar, .fg-card, .fg-input { background: var(--fg-glass-solid); }
+  .fg-btn.primary { background: #A9C2EC; }
+}
+/* User asked the OS for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .fg-glass, .fg-btn, .fg-search, .fg-seg, .fg-switch-track, .fg-tabbar, .fg-card, .fg-input {
+    background: var(--fg-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .fg-btn.primary { background: #A9C2EC; }
+}
+/* Windows high contrast. */
+@media (forced-colors: active) {
+  .fg-btn, .fg-search, .fg-seg, .fg-switch-track, .fg-tabbar, .fg-card, .fg-input { border: 1px solid CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg * { transition: none !important; }
+}

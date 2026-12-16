@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frost Glass — template</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .wrap{max-width:680px;margin:0 auto;padding:64px 24px 80px;display:grid;gap:34px}
+  .row{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+  .row > .grow{flex:1}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .two .fg-btn{width:100%}
+  .fg-seg,.fg-tabbar{width:100%}
+  .fg-tabbar{justify-content:space-between}
+  /* Optional: colourful backdrop to show the blur. Remove for the plain grey look. */
+  .backdrop{position:relative;border-radius:36px;padding:34px;overflow:hidden}
+  .backdrop::before{content:"";position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(40% 60% at 20% 30%,#9DB9F2 0,transparent 70%),
+               radial-gradient(35% 55% at 80% 70%,#F3C6D8 0,transparent 70%),
+               radial-gradient(30% 50% at 60% 20%,#BFE7DA 0,transparent 70%)}
+  @media (max-width:560px){.two{grid-template-columns:1fr}.wrap{padding-top:32px}}
+</style>
+</head><body class="fg">
+<main class="wrap">
+  <div class="two">
+    <button class="fg-btn primary">Continue</button>
+    <button class="fg-btn">Cancel</button>
+  </div>
+
+  <label class="fg-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input type="search" placeholder="Search" aria-label="Search">
+  </label>
+
+  <div class="row">
+    <div class="grow"><div class="fg-seg" role="tablist" aria-label="ช่วงเวลา">
+      <button role="tab" aria-selected="true">Today</button>
+      <button role="tab" aria-selected="false">Week</button>
+    </div></div>
+    <label class="fg-switch"><input type="checkbox" role="switch" checked><span class="fg-switch-track"></span>Notifications</label>
+  </div>
+
+  <div class="row">
+    <div class="grow"><nav class="fg-tabbar" aria-label="เมนูหลัก">
+      <a href="#" aria-current="page">Home</a>
+      <a href="#">Library</a>
+      <a href="#">Profile</a>
+    </nav></div>
+    <label class="fg-switch"><input type="checkbox" role="switch" id="dark"><span class="fg-switch-track"></span>Dark mode</label>
+  </div>
+
+  <article class="fg-card">
+    <h2>Recommendations</h2>
+    <p>Latest updates picked for you. Review them and keep your list up to date.</p>
+  </article>
+
+  <section class="backdrop" aria-label="ตัวอย่างกระจกบนพื้นสี">
+    <article class="fg-card">
+      <h2>บนพื้นหลังสี</h2>
+      <p>กระจกจะเบลอสีด้านหลัง ข้อความยังอ่านชัดเพราะพื้นกระจกขาว 38% ขึ้นไป</p>
+    </article>
+  </section>
+</main>
+<script>
+  // Demo only: segmented control + dark-mode switch.
+  document.querySelectorAll('.fg-seg').forEach(seg=>seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  }));
+  document.getElementById('dark').addEventListener('change',e=>{
+    document.documentElement.dataset.theme=e.target.checked?'dark':'light';
+  });
+</script>
+</body></html>
