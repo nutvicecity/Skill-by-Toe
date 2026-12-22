@@ -5,7 +5,7 @@ Page order (top to bottom): header → dial window → control strip → piano k
 
 | Part | Markup | Notes |
 |---|---|---|
-| Faceplate | `<div class="plate">` + `<i class="wear">`, `<svg class="age" id="ageR">`, `<svg class="age hi" id="ageS">`, 4 × `<i class="screw tl/tr/bl/br">` | One per page. `RA.age('ageR','ageS')` once. `isolation:isolate` keeps blend modes inside. |
+| Faceplate | `<div class="plate">` + `<i class="wear">`, `<svg class="age" id="ageR">`, `<svg class="age hi" id="ageS">`, 4 × `<i class="screw tl/tr/bl/br">` | One per page. `RA.age('ageR','ageS')` once, fixed seed. Age layers are `--age-h` tall from the top of the plate (default 954px), not 100% of the plate, so rust stays put on every tab. `isolation:isolate` keeps blend modes inside. |
 | Engraving | `.eng` (caps, Michroma 9px, letter-spacing 1.6px), `.eng.th` for Thai | Highlight `text-shadow:0 1px 0` light on silver, dark on black. |
 | Badge | `.head > .badge > b + small` | Name 17px caps, subtitle "SOMETHING · MODEL 69". Keep on one line at 360dp. |
 | Clock window | `.clock > b#upd + small` | Last update time + state word (LIVE, SAMPLE, OFFLINE, NO AUTH). |
@@ -38,6 +38,7 @@ Page order (top to bottom): header → dial window → control strip → piano k
 - Same box size for neighbours (meter + readout, lamps).
 - Draw thin coloured pointers as rects; a 0-width line with an SVG filter vanishes.
 - Keep rust, foxing and scratches *under* data (`z-index` of data panels 6).
+- Pin rust to a fixed height (`--age-h`); a layer sized to the page moves every spot when a tab changes the page length.
 
 ## Don't
 - No wood cabinet on phones (1.0.4 dropped it); no extra decoration between the keys and the data.

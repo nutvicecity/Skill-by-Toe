@@ -9,7 +9,7 @@ A late-1960s stereo receiver used for fifty years: brushed aluminium faceplate w
 a black-glass window with an amber-lit tuning dial, needle VU meters behind glass with a mesh hood, a knurled knob,
 piano keys, and the owner's Dymo labels. Age shows as rust at the corners and edges, a few small spots, hairline
 scratches and keys rubbed shiny by fingers, never over the data. Proven on **DO Monitor** (DigitalOcean + DeepSeek
-credit monitor, Android WebView app, 1.0.4).
+credit monitor, Android WebView app, 1.0.5).
 
 ## When to use
 - User asks for a vintage hi-fi / stereo receiver / amplifier / VU-meter / analog-gauge look, or names the theme.
@@ -35,7 +35,7 @@ credit monitor, Android WebView app, 1.0.4).
 6. **Meters:** one VU per value (CPU, RAM, DISK, NET…), red zone from 80 %, `RA.FUEL` (red below 20 %) for "how much is left", log scale for traffic. Readout under the hood: value left, unit or peak right. Any panel next to a VU uses the same 200×140 box (`.dsread` with an invisible spacer svg) so it never changes size.
 7. **Dial:** tuning-dial scale for "where are we against the limit": top scale value, bottom scale day/time, green mark = plan, amber mark = now, red pointer = estimate (draw the pointer as a rect, a zero-width line with a filter disappears).
 8. **Controls:** round knob steps a hidden `<select>` (4 detents at −120/−45/45/120°), bat toggle for on/off (`.ctl.on`), push buttons for actions, piano keys for tabs (`aria-selected`). Real `<button>`s, ≥ 44px targets.
-9. **Age, subtle:** rust heavy only at the 4 corners and bottom edge, 10-12 small scattered spots, pitting, run marks, 40 hairline scratches; rub marks and faded legends on the most-used keys. Rust and scratches stay on the metal (`z-index` below data panels), never over glass, numbers, keys or lamps.
+9. **Age, subtle:** rust heavy only at the 4 corners and bottom edge, 10-12 small scattered spots, pitting, run marks, 40 hairline scratches; rub marks and faded legends on the most-used keys. Rust and scratches stay on the metal (`z-index` below data panels), never over glass, numbers, keys or lamps. Rust never moves: the age layers have a fixed height (`--age-h`) pinned to the top of the plate, so switching tabs (pages of different length) keeps every spot in place. Never size them to the content height.
 10. **Phone:** fits 360dp with `clamp()` sizes; no cabinet/wood, the plate fills the screen edge to edge; system bars transparent and padded with `--inset-top` / `--inset-bottom` (see android-webview.md). Test 360×800 and 1280.
 11. **Accessibility:** `:focus-visible` amber ring, `prefers-reduced-motion` stops needle swing and spin, every meter is `role="img"` with an `aria-label` that says the value.
 12. **Secrets:** API keys/tokens are typed by the user into a password field in the app and stay on the device; never in the page source, a URL, a skill file or a screenshot.

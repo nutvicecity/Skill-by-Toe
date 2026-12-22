@@ -432,6 +432,12 @@ body::before{display:none}
 .push svg{opacity:.75}
 /* the toggle lever tip polished by use, the knob cap dulled by grime at its rim */
 .toggle .bat{background:radial-gradient(ellipse 60% 22% at 50% 12%,rgba(255,255,255,.9),transparent 70%),linear-gradient(90deg,#8d8e8a,#f8f8f5 40%,#b2b3af 70%,#757672)}
+
+/* ---------- 1.0.5: age marks pinned to the faceplate ----------
+   Rust, scratches, worn paint and the top light are drawn on a sheet of fixed height pinned to the top
+   of the faceplate, so they sit in the same place on every tab instead of stretching with the page. */
+.age,.plate>.wear,.plate::before{bottom:auto;height:var(--age-h,954px)}
+.plate{overflow:clip}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>

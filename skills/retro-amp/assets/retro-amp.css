@@ -429,3 +429,8 @@ body::before{display:none}
 
 /* ---------- skill: any number of piano keys share the width; scratches never widen the page ---------- */
 .plate{overflow:clip}
+/* ---------- age marks pinned to the faceplate (DO Monitor 1.0.5) ----------
+   Rust, scratches, worn paint and the top light sit on a sheet of fixed height pinned to the top of the plate,
+   so they stay in the same place on every tab and scroll with the metal. Set --age-h to the plate height of the
+   page whose rust layout you want (DO Monitor: the NET tab on a 360x802 phone = 954px). */
+.age,.plate>.wear,.plate::before{bottom:auto;height:var(--age-h,954px)}
