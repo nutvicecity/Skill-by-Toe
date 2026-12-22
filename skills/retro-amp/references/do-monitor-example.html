@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แดชบอร์ด DigitalOcean</title>
+<meta name="claude:search" content="A monitoring dashboard for a DigitalOcean account built to look like a late-1960s hi-fi receiver: walnut cabinet, brushed aluminium faceplate, a backlit tuning-dial style budget scale with indicator lamps, amber-lit VU needle meters for each server's CPU, memory, disk and network, a range knob, toggle switch and piano-key function buttons. The viewer enters a read-only API token that stays on their device. Similar to a vintage stereo receiver or audio mixing desk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Kanit:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;
+--wood1:#5a3219;--wood2:#3d1f0e;--wood3:#7a4a26;
+--al1:#d8d9d6;--al2:#bfc0bc;--al3:#a9aaa6;--engr:#26262a;--hi:rgba(255,255,255,.7);
+--glass:#0b0a08;--amber:#ffb84d;--amberlo:#c9782a;--lamp:#ff5a2a;--green:#7dff9a;
+--ink:#1a1612;--mute:#5b5850;--warn:#d98a00;--bad:#c4321f;--ok:#2f7d3a;
+--eng:"Michroma","Kanit",sans-serif;--th:"Kanit","IBM Plex Sans Thai",sans-serif;--body:"IBM Plex Sans Thai",system-ui,sans-serif;--num:"Barlow Condensed","Oswald","Kanit",sans-serif;
+--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;font:15px/1.45 var(--body);color:var(--ink);overflow-x:clip;
+ /* walnut cabinet */
+ background-color:var(--wood2);
+ background-image:
+  repeating-linear-gradient(92deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px,rgba(255,220,180,.05) 9px 11px,transparent 11px 23px),
+  repeating-linear-gradient(88deg,rgba(0,0,0,.12) 0 1px,transparent 1px 37px),
+  linear-gradient(90deg,var(--wood2),var(--wood1) 30%,var(--wood3) 52%,var(--wood1) 75%,var(--wood2));
+ padding:calc(var(--safe-t) + 14px) 14px 18px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:12px}
+a{color:#6b3a12}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hide{display:none!important}
+
+/* the brushed aluminium faceplate */
+.plate{max-width:1240px;margin:0 auto;border-radius:6px;padding:12px 12px 16px;position:relative;isolation:isolate;
+ background:
+  linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 18%,rgba(0,0,0,0) 80%,rgba(0,0,0,.12)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.05) 1px 2px,rgba(255,255,255,.08) 2px 3px,rgba(0,0,0,.07) 3px 5px),
+  linear-gradient(90deg,var(--al3),var(--al1) 20%,#e6e7e3 48%,var(--al2) 72%,var(--al1));
+ box-shadow:0 0 0 2px #1b120a,0 10px 24px rgba(0,0,0,.55),inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.25)}
+.screw{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f5f5f2,#8d8e8a 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:1.4px;background:#555;transform:rotate(35deg)}
+.screw.tl{top:5px;left:5px}.screw.tr{top:5px;right:5px}.screw.bl{bottom:5px;left:5px}.screw.br{bottom:5px;right:5px}
+
+/* engraved lettering */
+.eng{font:400 9px/1.2 var(--eng);letter-spacing:1.6px;text-transform:uppercase;color:var(--engr);text-shadow:0 1px 0 var(--hi)}
+.eng.th{font:500 11px/1.2 var(--th);letter-spacing:0;text-transform:none}
+
+/* header row */
+.head{display:flex;align-items:center;gap:10px;padding:2px 8px 10px}
+.badge{display:flex;flex-direction:column;gap:2px}
+.badge b{font:400 17px/1 var(--eng);letter-spacing:3px;color:#1d1d20;text-shadow:0 1px 0 var(--hi)}
+.badge small{white-space:nowrap;font:400 7px/1 var(--eng);letter-spacing:1px;color:#4a4a4e;text-shadow:0 1px 0 var(--hi)}
+.sp{flex:1}
+.pilot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.jewel{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd2c2,#ff5a2a 35%,#8a1506 75%);box-shadow:0 0 0 2px #2a2a2a,0 0 0 4px #bdbdb9,0 0 10px 3px rgba(255,90,42,.75)}
+.jewel.off{background:radial-gradient(circle at 40% 35%,#9a6a60,#4a1a12 60%,#200805);box-shadow:0 0 0 2px #2a2a2a,0 0 0 4px #bdbdb9}
+.clock{background:var(--glass);border-radius:3px;padding:3px 7px;box-shadow:inset 0 1px 4px #000,0 1px 0 var(--hi);text-align:center;min-width:62px}
+.clock b{display:block;font:500 17px/1 var(--num);color:var(--amber);text-shadow:0 0 6px rgba(255,170,60,.8);letter-spacing:1px}
+.clock small{display:block;font:400 6.5px/1.4 var(--eng);letter-spacing:1.4px;color:#b07a35}
+
+/* black glass dial window */
+.glass{background:
+  linear-gradient(170deg,rgba(255,255,255,.10),rgba(255,255,255,0) 35%),
+  radial-gradient(ellipse at 50% 120%,rgba(255,150,40,.10),transparent 60%),var(--glass);
+ border-radius:4px;box-shadow:0 0 0 2px #2c2b28,0 0 0 4px #9d9e9a,inset 0 2px 10px #000;padding:10px}
+.dial svg{display:block;width:100%;height:auto}
+.dial .sc{stroke:#e8b25a;stroke-width:1}
+.dial .lb{font:500 11px var(--num);fill:#f0c278;text-anchor:middle}
+.dial .cap{font:400 6px var(--eng);letter-spacing:1.4px;fill:#b48443}
+.lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.lamp{text-align:center;font:400 7px/1.2 var(--eng);letter-spacing:1.2px;color:#4a3a24;padding:4px 2px 3px;border-radius:2px;background:rgba(255,255,255,.02);cursor:pointer;border:0}
+.lamp b{display:block;font:500 19px/1.05 var(--num);letter-spacing:.5px;color:#5a4a30}
+.lamp.on{color:#e3a34a;text-shadow:0 0 6px rgba(255,160,50,.6)}
+.lamp.on b{color:var(--amber);text-shadow:0 0 8px rgba(255,170,60,.9)}
+.lamp.ok b{color:var(--green);text-shadow:0 0 8px rgba(110,255,150,.8)}
+.lamp.warn b{color:#ffd04d;text-shadow:0 0 8px rgba(255,200,60,.9)}
+.lamp.bad b{color:#ff6a4a;text-shadow:0 0 8px rgba(255,80,50,.95)}
+
+/* control strip: knob, toggles, push buttons */
+.controls{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:12px 4px 4px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;cursor:pointer;min-width:44px}
+.knobwrap{position:relative;width:66px;height:58px}
+.knob{position:absolute;inset:11px;border-radius:50%;border:3px solid transparent;
+ background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0 60%,rgba(0,0,0,.22) 62%,rgba(0,0,0,0) 66%) padding-box,
+  conic-gradient(from 10deg,#f4f4f1,#9c9d99 12%,#e9e9e6 25%,#8e8f8b 38%,#f6f6f3 50%,#9a9b97 62%,#ececea 75%,#8f908c 88%,#f4f4f1) padding-box,
+  repeating-conic-gradient(#4a4a48 0 5deg,#c9c9c5 5deg 10deg) border-box;
+ box-shadow:0 0 0 1.5px #3a3a3a,0 3px 5px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.25);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.knob::after{content:"";position:absolute;left:50%;top:2px;width:3px;height:12px;margin-left:-1.5px;background:#1d1d1d;border-radius:2px}
+
+.ticks{position:absolute;inset:0}
+.ticks span{position:absolute;font:400 6px var(--eng);color:var(--engr);text-shadow:0 1px 0 var(--hi);transform:translate(-50%,-50%)}
+.toggle{width:30px;height:44px;position:relative}
+.toggle .nut{position:absolute;left:4px;top:13px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fafaf8,#a2a39f 65%,#6c6d69);box-shadow:0 0 0 1px #444,0 2px 3px rgba(0,0,0,.4)}
+.toggle .bat{position:absolute;left:11px;width:8px;height:22px;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#8d8e8a,#f8f8f5 40%,#b2b3af 70%,#757672);box-shadow:0 2px 3px rgba(0,0,0,.45);top:2px;transform-origin:50% 100%;transition:transform .2s}
+.ctl.on .bat{transform:translateY(20px) rotate(180deg)}
+.push{width:40px;height:30px;border-radius:4px;background:linear-gradient(#fbfbf9,#c4c5c1 55%,#a5a6a2);box-shadow:0 0 0 1px #4a4a4a,0 3px 0 #6d6e6a,0 4px 5px rgba(0,0,0,.4);display:grid;place-items:center}
+.ctl:active .push{transform:translateY(2px);box-shadow:0 0 0 1px #4a4a4a,0 1px 0 #6d6e6a}
+.push svg{width:16px;height:16px;fill:none;stroke:#2a2a2a;stroke-width:2.2;stroke-linecap:round}
+.ctl.spin .push svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ctl.spin .push svg{animation:none}.knob,.toggle .bat{transition:none}}
+
+/* function selector: piano-key buttons */
+.selector{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0 4px;padding:6px;background:#1b1a18;border-radius:3px;box-shadow:inset 0 2px 5px #000,0 1px 0 var(--hi)}
+.selector button{position:relative;min-height:44px;border:0;border-radius:2px;cursor:pointer;padding:12px 2px 4px;
+ background:linear-gradient(#f2f2ef,#cfd0cc 60%,#b5b6b2);box-shadow:0 3px 0 #6f706c,inset 0 1px 0 #fff;font:400 7px/1.1 var(--eng);letter-spacing:1px;color:#2a2a2a}
+.selector button small{display:block;font:500 10px/1.2 var(--th);letter-spacing:0;color:#55544f;margin-top:2px}
+.selector button::before{content:"";position:absolute;top:4px;left:50%;width:14px;height:4px;margin-left:-7px;border-radius:2px;background:#4a3418}
+.selector button[aria-selected=true]{transform:translateY(2px);box-shadow:0 1px 0 #6f706c,inset 0 1px 3px rgba(0,0,0,.25);background:linear-gradient(#dcdcd8,#c3c4c0)}
+.selector button[aria-selected=true]::before{background:var(--amber);box-shadow:0 0 6px 1px rgba(255,170,60,.9)}
+
+/* alert strip: engraved plate with a lamp */
+.alertbar{margin:10px 0 0;border-radius:3px;background:rgba(0,0,0,.06);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 1px 0 var(--hi)}
+.alertbar summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:44px;font:600 14px var(--th);color:#222}
+.alertbar summary::-webkit-details-marker{display:none}
+.alertbar summary::after{content:"▾";margin-left:auto;color:#555}
+.alertbar[open] summary::after{content:"▴"}
+.dot{width:11px;height:11px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d8ffe0,#2fbf55 45%,#0b4a1a);box-shadow:0 0 0 1.5px #333,0 0 6px rgba(60,220,100,.8)}
+.dot.warn{background:radial-gradient(circle at 40% 35%,#fff3c8,#f0a800 45%,#6a3a00);box-shadow:0 0 0 1.5px #333,0 0 6px rgba(255,180,0,.8)}
+.dot.bad{background:radial-gradient(circle at 40% 35%,#ffd0c0,#e0301a 45%,#5a0a02);box-shadow:0 0 0 1.5px #333,0 0 6px rgba(255,60,30,.9)}
+.dot.info{background:radial-gradient(circle at 40% 35%,#e0f0ff,#5a8fc0 45%,#1a3550);box-shadow:0 0 0 1.5px #333}
+.alerts{list-style:none;margin:0;padding:0 10px 8px;display:grid;gap:4px}
+.alerts li{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:6px 0;border-top:1px solid rgba(0,0,0,.12);color:#222}
+.alerts li .dot{margin-top:5px}
+.alerts strong{font-weight:600;margin-right:4px}
+.alerts span.x{color:var(--mute)}
+
+/* per-server meter bridge */
+.unit{margin-top:14px}
+.unit .lbl{display:flex;align-items:center;gap:8px;padding:0 2px 6px}
+.unit .lbl b{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 11px var(--eng);letter-spacing:1px;color:#1d1d20;text-shadow:0 1px 0 var(--hi);text-transform:uppercase}
+.unit .lbl span:last-child{flex:1 1 0;margin-left:auto;font:400 7px var(--eng);letter-spacing:1.2px;color:#4a4a4e;text-shadow:0 1px 0 var(--hi);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led{width:10px;height:10px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d8ffe0,#2fbf55 45%,#0b4a1a);box-shadow:0 0 0 1.5px #333,0 0 6px rgba(60,220,100,.85)}
+.led.bad{background:radial-gradient(circle at 40% 35%,#ffd0c0,#e0301a 45%,#5a0a02);box-shadow:0 0 0 1.5px #333,0 0 6px rgba(255,60,30,.9)}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:0 2px}
+.chip{font:400 8px/1.6 var(--eng);letter-spacing:1px;color:#2a2a2e;text-shadow:0 1px 0 var(--hi);white-space:nowrap}
+.chip i{font-style:normal;color:#66665f}
+.chip.warn{color:#8a4b00}
+.spark{width:100%;height:30px;display:block;margin-top:8px;background:var(--glass);border-radius:3px;box-shadow:0 0 0 2px #2c2b28,0 0 0 3px #9d9e9a,inset 0 2px 6px #000}
+.spark polyline{fill:none;stroke:var(--amber);stroke-width:1.4;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px rgba(255,170,60,.9))}
+.spark polygon{fill:rgba(255,170,60,.12)}
+.nomon{font-size:13px;color:#f0c278;background:var(--glass);border-radius:3px;padding:10px;box-shadow:inset 0 2px 8px #000}
+.nomon pre{background:#000;padding:8px;border-radius:3px;color:var(--amber);margin:6px 0 0}
+
+/* backlit VU meter */
+.vu{display:block;width:100%;height:auto;border-radius:3px;background:#0d0c0a;padding:4px;box-shadow:0 0 0 2px #2c2b28,0 0 0 4px #9d9e9a,inset 0 2px 6px #000}
+.vu .face{fill:url(#vuLit)}
+.vu .tk{stroke:#3a2410;stroke-width:1.1}.vu .tk.m{stroke-width:1.9}
+.vu .tl{font:600 11px var(--num);fill:#3a2410;text-anchor:middle}
+.vu .red{stroke:#c42a14;stroke-width:5;fill:none}
+.vu .arc{stroke:#3a2410;stroke-width:1.1;fill:none}
+.vu .nm{font:400 13px var(--eng);letter-spacing:2px;fill:#3a2410;text-anchor:middle}
+.vu .ndl{transition:transform 1.1s cubic-bezier(.2,1.5,.4,1)}
+.vu .ndl line{stroke-width:1.6;stroke-linecap:round}
+.vu .hood{fill:url(#vuHood)}
+.vu .rd{font:500 19px var(--num);fill:var(--amber);text-anchor:start;filter:url(#glow)}
+.vu .rd2{font:400 7px var(--eng);letter-spacing:1px;fill:#b48443;text-anchor:end}
+.vu .gl{fill:url(#vuGlass)}
+@media(prefers-reduced-motion:reduce){.vu .ndl{transition:none}}
+
+/* detail pages: printed spec sheet tucked under the faceplate */
+.sheet{margin-top:12px;background:#f3eedf;border-radius:2px;padding:12px;box-shadow:0 0 0 1px #b9b2a0,0 2px 6px rgba(0,0,0,.3)}
+.sheet .ttl{font:400 10px var(--eng);letter-spacing:2px;border-bottom:2px solid #1a1612;padding-bottom:6px;margin-bottom:10px}
+.sheet .ttl span{font:500 13px var(--th);letter-spacing:0;margin-left:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 18px}
+h3{font:600 15px var(--th);margin:4px 0 6px;color:#1a1612}
+.cnt{font:400 8px var(--eng);color:#6b5a3a}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid #d8cfb8;vertical-align:top}
+th{font:400 7.5px var(--eng);letter-spacing:1px;color:#6b5a3a}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:0 6px;font:400 8px/1.8 var(--eng);letter-spacing:1px;background:#2f7d3a;color:#fff;border-radius:2px;white-space:nowrap}
+.pill.warn{background:#d98a00}.pill.bad{background:#c4321f}
+.empty{color:var(--mute);font-size:13px;padding:2px 0 8px}
+.note{font-size:13px;color:var(--mute)}
+.banner{background:#f3eedf;color:#1a1612;border-left:4px solid var(--warn);padding:8px 12px;font-size:13px;margin:0 0 10px;border-radius:2px}
+.billtop{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px}
+@media(max-width:480px){.billtop{grid-template-columns:minmax(0,1fr)}}
+.setup ol{margin:6px 0 12px;padding-left:20px}.setup li{margin:3px 0}
+.form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form input[type=password]{min-height:44px;border:1px solid #9a927e;border-radius:3px;background:#fff;padding:0 12px;flex:1 1 240px;color:#1a1612}
+.btn{min-height:44px;padding:0 14px;border-radius:3px;border:0;background:linear-gradient(#f2f2ef,#c3c4c0);box-shadow:0 0 0 1px #555,0 2px 0 #6f706c;font:600 14px var(--th);color:#1a1612;cursor:pointer}
+.btn.o{background:linear-gradient(#ffcf80,#e08a2a)}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
+label.ck input{width:18px;height:18px;accent-color:#c9782a}
+#range{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-bottom:1px solid #d8cfb8}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:#6b5a3a;font:400 7px var(--eng);letter-spacing:1px;padding-top:4px}.stack td:empty{display:none}}
+@media(min-width:900px){.drops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}}
+
+/* ---------- age: decades of use ---------- */
+.age{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;border-radius:6px;mix-blend-mode:multiply}
+.age.hi{mix-blend-mode:screen;z-index:5}
+.plate{background-color:#c8c8c4}
+.plate::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .22  0 0 0 0 .16  0 0 0 0 .1  0 0 0 2.2 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E");opacity:.55;mix-blend-mode:multiply}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='3' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .85  0 0 0 0 .62  0 0 0 0 .4  0 0 0 3 -1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23w%29'/%3E%3C/svg%3E");opacity:.7;mix-blend-mode:screen;z-index:-1}
+.badge b,.ctl .eng{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");-webkit-mask-size:160px;mask-size:160px}
+.selector{background:
+  radial-gradient(ellipse 22px 6px at 12% 96%,#9a9b96 0 55%,transparent 62%),
+  radial-gradient(ellipse 14px 5px at 63% 3%,#a4a5a0 0 50%,transparent 60%),
+  radial-gradient(ellipse 8px 4px at 88% 92%,#8f908b 0 50%,transparent 62%),
+  radial-gradient(circle 3px at 40% 6%,#9a9b96 0 60%,transparent 70%),#1b1a18}
+.selector button{background:
+  radial-gradient(ellipse 9px 5px at 88% 92%,rgba(120,80,30,.45),transparent 70%),
+  radial-gradient(circle 2px at 14% 22%,rgba(60,40,20,.5),transparent 80%),
+  linear-gradient(#efe9d6,#d2ccb6 60%,#b9b39d)}
+.selector button:nth-child(1){background:radial-gradient(ellipse 12px 7px at 20% 90%,rgba(110,70,25,.5),transparent 70%),linear-gradient(#ece4cc,#cfc6ab 60%,#b4ab90)}
+.selector button:nth-child(4){background:radial-gradient(ellipse 6px 10px at 96% 40%,rgba(90,60,25,.55),transparent 70%),radial-gradient(circle 2px at 30% 70%,rgba(60,40,20,.5),transparent 80%),linear-gradient(#efe7d0,#d0c8ae 60%,#b7ae93)}
+.clock{background:radial-gradient(ellipse 10px 4px at 92% 8%,#8f908b 0 50%,transparent 62%),var(--glass)}
+.glass{background:
+  radial-gradient(ellipse 30px 10px at 97% 2%,rgba(170,170,165,.55) 0 40%,transparent 60%),
+  radial-gradient(ellipse 18px 6px at 3% 99%,rgba(170,170,165,.45) 0 40%,transparent 60%),
+  linear-gradient(170deg,rgba(255,255,255,.08),rgba(255,255,255,0) 35%),
+  radial-gradient(ellipse at 50% 120%,rgba(255,150,40,.10),transparent 60%),var(--glass)}
+.knob{filter:sepia(.25) contrast(1.05)}
+.push{background:radial-gradient(ellipse 7px 4px at 80% 85%,rgba(110,70,30,.45),transparent 70%),linear-gradient(#f2f0ea,#c0bdb4 55%,#a19e95)}
+.vu .fox{opacity:.4}
+
+/* ---------- light and depth: one light, from the upper left ---------- */
+.plate{box-shadow:0 0 0 2px #140c06,0 14px 28px rgba(0,0,0,.65),0 3px 6px rgba(0,0,0,.5),
+  inset 2px 2px 0 rgba(255,255,255,.85),inset -2px -3px 0 rgba(0,0,0,.35),inset 0 0 40px rgba(0,0,0,.12)}
+.plate::before{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse 120% 60% at 15% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(180deg,transparent 70%,rgba(0,0,0,.12))}
+body{box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+.glass{box-shadow:0 0 0 2px #24231f,0 0 0 4px #a5a6a2,0 -2px 0 4px rgba(0,0,0,.35),0 2px 0 4px rgba(255,255,255,.75),
+  inset 0 8px 16px rgba(0,0,0,.95),inset 0 -2px 6px rgba(255,170,60,.08)}
+.vu{box-shadow:0 0 0 2px #24231f,0 0 0 4px #a5a6a2,0 -2px 0 4px rgba(0,0,0,.35),0 2px 0 4px rgba(255,255,255,.75),inset 0 6px 10px rgba(0,0,0,.95)}
+.spark{box-shadow:0 0 0 2px #24231f,0 0 0 3px #a5a6a2,0 2px 0 3px rgba(255,255,255,.7),inset 0 4px 8px #000}
+.clock{box-shadow:inset 0 3px 6px #000,0 -1px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.8)}
+.knob{box-shadow:0 0 0 1.5px #3a3a3a,inset 2px 2px 3px rgba(255,255,255,.55),inset -2px -3px 4px rgba(0,0,0,.35)}
+.knobwrap .knob{filter:sepia(.25) contrast(1.05) drop-shadow(3px 5px 3px rgba(0,0,0,.55)) drop-shadow(1px 1px 1px rgba(0,0,0,.4))}
+.toggle .nut{box-shadow:0 0 0 1px #444,3px 4px 4px rgba(0,0,0,.45),inset 1px 1px 1px rgba(255,255,255,.8)}
+.toggle .bat{box-shadow:3px 5px 4px rgba(0,0,0,.45)}
+.push{box-shadow:0 0 0 1px #4a4a4a,0 4px 0 #6d6e6a,0 5px 0 #4a4a48,3px 8px 8px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.ctl:active .push{box-shadow:0 0 0 1px #4a4a4a,0 1px 0 #6d6e6a,1px 2px 3px rgba(0,0,0,.4)}
+.selector{box-shadow:inset 0 5px 10px #000,inset 0 -1px 2px rgba(255,255,255,.1),0 -1px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.75)}
+.selector button{box-shadow:0 5px 0 #8a8270,0 6px 0 #4c463a,2px 9px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9),inset 1px 0 0 rgba(255,255,255,.5),inset -1px 0 0 rgba(0,0,0,.15)}
+.selector button[aria-selected=true]{transform:translateY(4px);box-shadow:0 1px 0 #8a8270,0 2px 0 #4c463a,1px 3px 3px rgba(0,0,0,.6),inset 0 2px 4px rgba(0,0,0,.3)}
+.screw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.8),inset 1px 1px 1px rgba(255,255,255,.7),-1px -1px 1px rgba(0,0,0,.35)}
+.jewel{box-shadow:0 0 0 2px #2a2a2a,0 0 0 4px #bdbdb9,0 1px 0 4px rgba(255,255,255,.7),2px 4px 5px 3px rgba(0,0,0,.35),0 0 12px 4px rgba(255,90,42,.7)}
+.jewel.off{box-shadow:0 0 0 2px #2a2a2a,0 0 0 4px #bdbdb9,0 1px 0 4px rgba(255,255,255,.7),2px 4px 5px 3px rgba(0,0,0,.35)}
+.alertbar{box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.75)}
+.sheet{box-shadow:0 0 0 1px #b9b2a0,3px 6px 10px rgba(0,0,0,.4)}
+
+/* ---------- review round 1 ---------- */
+.badge small{font:400 8px/1.2 var(--eng);letter-spacing:.8px;color:#2a2a2a}
+.unit .lbl{flex-wrap:wrap}
+.unit .lbl span:last-child{flex:1 0 100%;margin:2px 0 0 18px;white-space:normal;text-align:left;font:400 8.5px/1.3 var(--eng);letter-spacing:.6px;color:#2a2a2a}
+.chip{font:400 9.5px/1.6 var(--eng);letter-spacing:.5px;color:#1e1e20}
+.chip i{color:#4a4a44}
+.plate::after{opacity:.28}
+body::before{opacity:.35}
+.plate{background:
+  linear-gradient(170deg,transparent 28%,rgba(255,255,255,.2) 44%,transparent 60%),
+  linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 18%,rgba(0,0,0,0) 70%,rgba(0,0,0,.16)),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.045) 1px 2px,rgba(255,255,255,.06) 2px 3px,rgba(0,0,0,.06) 3px 4px),
+  linear-gradient(90deg,var(--al3),var(--al1) 20%,#e6e7e3 48%,var(--al2) 72%,var(--al1))}
+.screw{background:radial-gradient(circle at 50% 50%,transparent 58%,rgba(120,55,15,.75) 64%,rgba(120,55,15,0) 78%),radial-gradient(circle at 35% 30%,#fbfbf8,#a7a8a3 55%,#6d6e69)}
+.screw::after{height:1.6px;background:#3a3a3a;box-shadow:0 1px 0 rgba(255,255,255,.6)}
+.selector button:nth-child(2){transform:translateY(1px)}.selector button:nth-child(5){transform:translateY(-1px)}
+.selector{gap:3px;background-color:#14120f}
+/* black-glass plates instead of paper and web bars */
+.banner{background:var(--glass);color:var(--amber);border:0;border-radius:3px;font:400 12px var(--th);text-shadow:0 0 6px rgba(255,170,60,.6);box-shadow:0 0 0 2px #24231f,0 0 0 3px #a5a6a2,0 2px 0 3px rgba(255,255,255,.7),inset 0 3px 6px #000}
+.alertbar{background:var(--glass);box-shadow:0 0 0 2px #24231f,0 0 0 3px #a5a6a2,0 2px 0 3px rgba(255,255,255,.7),inset 0 3px 8px #000}
+.alertbar summary{color:#f0c278;font-weight:500;text-shadow:0 0 6px rgba(255,170,60,.5)}
+.alertbar summary::after{color:#b48443}
+.alerts li{color:#f0d8a8;border-top-color:rgba(255,190,90,.15)}
+.alerts span.x{color:#b49a70}
+.sheet{background:var(--glass);color:#f0d8a8;border-radius:3px;box-shadow:0 0 0 2px #24231f,0 0 0 4px #a5a6a2,0 2px 0 4px rgba(255,255,255,.7),inset 0 6px 12px #000}
+.sheet .ttl{color:#f0c278;border-bottom-color:#7a5a2a;text-shadow:0 0 6px rgba(255,170,60,.5)}
+.sheet h3{color:#ffcf7a}
+.sheet th,.sheet .cnt{color:#b48443}
+.sheet td{border-bottom-color:rgba(255,190,90,.15)}
+.sheet .note,.sheet .empty{color:#b49a70}
+.sheet a{color:#ffcf7a}
+.sheet p,.sheet td{color:#f0d8a8}
+@media(max-width:600px){.sheet .stack tr{border-bottom-color:rgba(255,190,90,.15)}.sheet .stack td::before{color:#b48443}}
+.form input[type=password]{background:#0b0a08;color:#f0d8a8;border-color:#7a5a2a}
+
+/* ---------- review round 2: rust and scratches stay on the metal, never over glass, keys or data ---------- */
+.glass,.meters,.selector,.spark,.alertbar,.banner,.sheet,.clock,.unit .lbl,.chips,.controls,.head .badge{position:relative;z-index:6}
+.chips{background:linear-gradient(#d6d7d3,#c4c5c1);border-radius:2px;padding:4px 8px;box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.7)}
+.vu .rd2{font-size:8.5px}
+
+/* ---------- DeepSeek credit unit ---------- */
+.meters.ds{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(min-width:701px){.meters.ds{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}}
+.dsread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;align-content:center;padding:8px 10px}
+.nx small{display:block;font:400 6.5px/1.3 var(--eng);letter-spacing:1.2px;color:#b48443}
+.nx b{display:block;font:500 17px/1.1 var(--num);color:var(--amber);text-shadow:0 0 6px rgba(255,170,60,.85),0 0 1px #ffcf80}
+.nx b.warn{color:#ff7a4a;text-shadow:0 0 8px rgba(255,90,50,.9)}
+.nx.big{grid-column:1/-1}.nx.big b{font-size:28px}
+/* embossed label tape, as stuck on by an owner long ago */
+.dymo{display:inline-block;background:linear-gradient(#1d1d1f,#0b0b0c);color:#f1f1ee!important;font:600 13px/1 var(--num)!important;letter-spacing:2.4px!important;padding:4px 9px 3px;border-radius:2px;transform:rotate(-.7deg);
+ text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.25)!important;box-shadow:1px 2px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.6);
+ -webkit-mask-image:none!important;mask-image:none!important;
+ clip-path:polygon(0 8%,3% 0,97% 0,100% 10%,99% 50%,100% 90%,97% 100%,3% 100%,0 92%,1% 50%)}
+.unit:nth-of-type(2n) .dymo{transform:rotate(.5deg)}
+/* paint chipped off the black bezels, bare metal showing */
+.glass::after{content:"";position:absolute;inset:-4px;border-radius:5px;pointer-events:none;
+ background:
+  radial-gradient(ellipse 7px 2.5px at 9% 0,#c9c9c4 0 55%,rgba(0,0,0,.5) 62%,transparent 72%),
+  radial-gradient(ellipse 4px 3px at 100% 31%,#bfbfba 0 50%,rgba(0,0,0,.5) 60%,transparent 70%),
+  radial-gradient(ellipse 10px 2.5px at 62% 100%,#cfcfca 0 50%,rgba(0,0,0,.5) 60%,transparent 70%),
+  radial-gradient(ellipse 3px 5px at 0 72%,#c4c4bf 0 50%,rgba(0,0,0,.5) 60%,transparent 70%)}
+.dsread.glass::after{background:radial-gradient(ellipse 6px 2.5px at 80% 0,#c9c9c4 0 55%,rgba(0,0,0,.5) 62%,transparent 72%),radial-gradient(ellipse 3px 4px at 0 40%,#c4c4bf 0 50%,rgba(0,0,0,.5) 60%,transparent 70%)}
+
+/* review round 3: bigger chips where fingers wear the bezel, quieter zero values */
+.glass::after{background:
+  radial-gradient(ellipse 13px 5px at 7% 0,#9a988f 0 45%,rgba(255,255,255,.35) 52%,rgba(0,0,0,.6) 60%,transparent 72%),
+  radial-gradient(ellipse 6px 9px at 100% 22%,#8e8c86 0 45%,rgba(255,255,255,.3) 52%,rgba(0,0,0,.6) 60%,transparent 72%),
+  radial-gradient(ellipse 16px 5px at 58% 100%,#9a988f 0 45%,rgba(255,255,255,.3) 52%,rgba(0,0,0,.6) 60%,transparent 72%),
+  radial-gradient(ellipse 9px 9px at 0 100%,#8e8c86 0 40%,rgba(255,255,255,.3) 48%,rgba(0,0,0,.6) 58%,transparent 70%),
+  radial-gradient(ellipse 5px 8px at 0 40%,#9a988f 0 45%,rgba(0,0,0,.6) 60%,transparent 72%)}
+.nx b.zero{opacity:.45}
+.dymo{background:linear-gradient(rgba(255,255,255,.08),transparent 40%),linear-gradient(#1d1d1f,#0b0b0c);color:#ecebe4!important}
+
+/* ---------- RANGE knob drawn in SVG: a true round knob with skirt, knurled grip and printed scale ---------- */
+.rknob{width:86px;height:75px;display:block;color:var(--engr);overflow:visible}
+.rknob .kscale text{font:400 7px var(--eng);fill:currentColor;text-anchor:middle;letter-spacing:.5px}
+#knobCap{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){#knobCap{transition:none}}
+.controls{align-items:flex-end}
+
+/* ---------- finish switch in TOKEN page ---------- */
+.finish{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.finish button[aria-pressed=true]{background:linear-gradient(#ffcf80,#e08a2a)}
+
+/* ---------- black finish: black anodised faceplate, silver lettering, paint worn to bare metal ---------- */
+:root[data-finish=black]{--engr:#d9d8d2;--hi:rgba(0,0,0,.85)}
+:root[data-finish=black] .plate{background:
+  linear-gradient(170deg,transparent 28%,rgba(255,255,255,.07) 44%,transparent 60%),
+  linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 18%,rgba(0,0,0,0) 70%,rgba(0,0,0,.35)),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.12) 1px 2px,rgba(255,255,255,.02) 2px 3px,rgba(0,0,0,.1) 3px 4px),
+  linear-gradient(90deg,#141415,#232325 22%,#2b2b2e 48%,#1d1d1f 72%,#18181a);
+ box-shadow:0 0 0 2px #050403,0 14px 28px rgba(0,0,0,.7),0 3px 6px rgba(0,0,0,.6),inset 2px 2px 0 rgba(255,255,255,.18),inset -2px -3px 0 rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.4)}
+:root[data-finish=black] .plate::before{background:radial-gradient(ellipse 120% 60% at 15% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,transparent 70%,rgba(0,0,0,.25))}
+:root[data-finish=black] .plate::after{opacity:.15}
+/* on black paint the wear shows as bare aluminium and the rust sits on top, so no multiply */
+:root[data-finish=black] #ageR{mix-blend-mode:normal;opacity:.9}
+:root[data-finish=black] .eng,:root[data-finish=black] .badge b,:root[data-finish=black] .badge small,:root[data-finish=black] .unit .lbl span:last-child,:root[data-finish=black] .chip{color:#e4e2da;text-shadow:0 -1px 0 rgba(0,0,0,.9),0 0 1px rgba(255,255,255,.2)}
+:root[data-finish=black] .chip i{color:#9a988f}
+:root[data-finish=black] .chip.warn{color:#ffb54a}
+:root[data-finish=black] .chips{background:linear-gradient(#2a2a2c,#1e1e20);box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)}
+:root[data-finish=black] .rknob{color:#d9d8d2}
+:root[data-finish=black] .glass,:root[data-finish=black] .vu,:root[data-finish=black] .spark,:root[data-finish=black] .alertbar,:root[data-finish=black] .banner,:root[data-finish=black] .sheet{box-shadow:0 0 0 2px #000,0 0 0 4px #5d5e5a,0 -2px 0 4px rgba(0,0,0,.6),0 2px 0 4px rgba(255,255,255,.14),inset 0 8px 16px rgba(0,0,0,.95)}
+:root[data-finish=black] .selector{background-color:#0a0908;box-shadow:inset 0 5px 10px #000,0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
+:root[data-finish=black] .selector button{background:
+  radial-gradient(ellipse 9px 5px at 88% 92%,rgba(190,190,185,.5),transparent 70%),
+  linear-gradient(#3a3a3c,#262628 60%,#1b1b1d);color:#e8e6de;box-shadow:0 5px 0 #0f0f10,0 6px 0 #000,2px 9px 8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+:root[data-finish=black] .selector button small{color:#b9b7ae}
+:root[data-finish=black] .selector button[aria-selected=true]{background:linear-gradient(#2e2e30,#1f1f21);box-shadow:0 1px 0 #0f0f10,0 2px 0 #000,1px 3px 3px rgba(0,0,0,.7),inset 0 2px 4px rgba(0,0,0,.6)}
+:root[data-finish=black] .push{background:radial-gradient(ellipse 7px 4px at 80% 85%,rgba(200,200,195,.45),transparent 70%),linear-gradient(#3d3d40,#252527 55%,#18181a);box-shadow:0 0 0 1px #000,0 4px 0 #0e0e0f,0 5px 0 #000,3px 8px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+:root[data-finish=black] .push svg{stroke:#e4e2da}
+:root[data-finish=black] .screw{background:radial-gradient(circle at 50% 50%,transparent 58%,rgba(150,70,20,.8) 64%,rgba(150,70,20,0) 78%),radial-gradient(circle at 35% 30%,#d8d8d4,#77786f 55%,#3a3a36)}
+:root[data-finish=black] .jewel{box-shadow:0 0 0 2px #000,0 0 0 4px #77786f,2px 4px 5px 3px rgba(0,0,0,.5),0 0 12px 4px rgba(255,90,42,.7)}
+:root[data-finish=black] .jewel.off{box-shadow:0 0 0 2px #000,0 0 0 4px #77786f,2px 4px 5px 3px rgba(0,0,0,.5)}
+:root[data-finish=black] .clock{box-shadow:inset 0 3px 6px #000,0 1px 0 rgba(255,255,255,.12)}
+/* worn black paint: bare aluminium where hands and time rubbed it off */
+:root[data-finish=black] .plate>.wear{display:block}
+.plate>.wear{display:none;position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:3;
+ background:
+  radial-gradient(ellipse 60px 9px at 50% 0,rgba(205,205,200,.55),transparent 70%),
+  radial-gradient(ellipse 10px 90px at 0 40%,rgba(205,205,200,.45),transparent 70%),
+  radial-gradient(ellipse 10px 120px at 100% 65%,rgba(205,205,200,.45),transparent 70%),
+  radial-gradient(ellipse 90px 10px at 30% 100%,rgba(205,205,200,.5),transparent 70%),
+  radial-gradient(ellipse 34px 22px at 26% 31%,rgba(190,190,185,.16),transparent 70%),
+  radial-gradient(ellipse 26px 18px at 86% 31%,rgba(190,190,185,.14),transparent 70%);
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07' numOctaves='4' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -4.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07' numOctaves='4' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -4.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E")}
+
+/* ---------- 1.0.4: no cabinet, the faceplate fills the phone edge to edge ---------- */
+body{background:#c8c8c4;padding:0;box-shadow:none}
+body::before{display:none}
+:root[data-finish=black] body{background:#1b1b1d}
+.plate{border-radius:0;min-height:100vh;padding:calc(var(--inset-top,0px) + 10px) 10px calc(var(--inset-bottom,0px) + 16px);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.12)}
+:root[data-finish=black] .plate{box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
+.plate::before,.plate::after,.plate>.wear,.age{border-radius:0}
+.screw.tl,.screw.tr{top:calc(var(--inset-top,0px) + 5px)}
+.screw.bl,.screw.br{bottom:calc(var(--inset-bottom,0px) + 5px)}
+@media(min-width:900px){body{padding:16px}.plate{border-radius:6px;min-height:0}}
+
+/* ---------- fit a 360dp phone ---------- */
+.head{gap:8px;padding:2px 4px 10px}
+.badge{min-width:0;flex:1 1 auto}
+.badge b{font-size:clamp(12px,4.3vw,17px);letter-spacing:clamp(1px,.5vw,3px);white-space:nowrap}
+.badge small{font-size:clamp(5.5px,1.75vw,8px);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.head .sp{display:none}
+.clock{min-width:0;padding:3px 6px;flex:none}
+.clock b{font-size:clamp(14px,4.2vw,17px)}
+.pilot{flex:none}
+.lamp{font-size:clamp(5.5px,1.6vw,7px);letter-spacing:.5px;white-space:nowrap;overflow:hidden}
+.lamp b{font-size:clamp(15px,4.6vw,19px);white-space:nowrap}
+.selector{gap:3px;padding:5px}
+.selector button{font-size:clamp(5.5px,1.6vw,7px);letter-spacing:.2px;padding-left:1px;padding-right:1px;white-space:nowrap;overflow:hidden}
+.selector button small{font-size:clamp(9px,2.6vw,10px)}
+.controls{gap:4px}
+.ctl .eng{font-size:clamp(7px,2.1vw,9px);letter-spacing:clamp(.6px,.35vw,1.6px)}
+.rknob{width:clamp(70px,21vw,86px);height:auto}
+.dymo{font-size:clamp(11px,3.4vw,13px)!important;letter-spacing:clamp(1.2px,.6vw,2.4px)!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- DeepSeek readout: fixed size, exactly the CREDIT meter's box ---------- */
+.meters.ds{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start}
+.dsread{aspect-ratio:200/140;height:auto;padding:4px;container-type:inline-size;overflow:hidden;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr 1fr;gap:0 6px;align-content:stretch}
+.dsread .nx{padding:0 4%;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.dsread .nx small{font-size:clamp(5px,4.2cqw,7px);letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.dsread .nx b{font-size:clamp(11px,11cqw,18px);white-space:nowrap;overflow:hidden}
+.dsread .nx.big b{font-size:clamp(16px,17cqw,28px)}
+.dsread .nx.big{padding-top:3%}
+@media(min-width:701px){.meters.ds{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important}}
+.dsread{aspect-ratio:auto;display:block;position:relative;padding:4px}
+.dsread .spacer{display:block;width:100%;height:auto;visibility:hidden}
+.dsread .dsgrid{position:absolute;inset:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.25fr 1fr 1fr;gap:0 6px;padding:2% 4%}
+
+/* ---------- keys and buttons worn from decades of fingers ---------- */
+.selector button::after,.push::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse 46% 34% at 50% 58%,rgba(255,255,255,.30),transparent 70%),
+             radial-gradient(ellipse 26% 20% at 52% 62%,rgba(95,72,40,.16),transparent 72%);
+  box-shadow:inset 0 0 5px 1px rgba(70,50,20,.40),inset 0 -2px 3px rgba(60,40,15,.32),inset 1px 1px 0 rgba(255,255,255,.25)}
+.push{position:relative}
+.selector button:nth-child(1){color:rgba(42,42,42,.55)}.selector button:nth-child(1) small{color:rgba(85,84,79,.6)}
+.selector button:nth-child(2){color:rgba(42,42,42,.72)}.selector button:nth-child(3){color:rgba(42,42,42,.8)}
+.selector button:nth-child(4){color:rgba(42,42,42,.86)}.selector button:nth-child(6){color:rgba(42,42,42,.68)}
+:root[data-finish=black] .selector button:nth-child(1){color:rgba(232,230,222,.55)}
+:root[data-finish=black] .selector button:nth-child(2),:root[data-finish=black] .selector button:nth-child(6){color:rgba(232,230,222,.72)}
+:root[data-finish=black] .selector button::after,:root[data-finish=black] .push::after{background:radial-gradient(ellipse 46% 34% at 50% 58%,rgba(255,255,255,.13),transparent 70%);box-shadow:inset 0 0 5px 1px rgba(0,0,0,.6),inset 1px 1px 0 rgba(255,255,255,.08)}
+.push svg{opacity:.75}
+/* the toggle lever tip polished by use, the knob cap dulled by grime at its rim */
+.toggle .bat{background:radial-gradient(ellipse 60% 22% at 50% 12%,rgba(255,255,255,.9),transparent 70%),linear-gradient(90deg,#8d8e8a,#f8f8f5 40%,#b2b3af 70%,#757672)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="vuLit" cx="50%" cy="95%" r="95%"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#ffd98a"/><stop offset=".8" stop-color="#e9a948"/><stop offset="1" stop-color="#a8621f"/></radialGradient>
+ <linearGradient id="vuGlass" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".43" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="vuHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262421"/><stop offset="1" stop-color="#0d0c0a"/></linearGradient>
+ <filter id="foxF0" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <filter id="foxF1" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <filter id="foxF2" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="33"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <filter id="foxF3" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="47"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <linearGradient id="vuTopShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+ <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#0d0b09"/><path d="M0 2h4M2 0v4" stroke="#2a221a" stroke-width=".6"/></pattern>
+ <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+
+<div class="plate">
+ <i class="wear"></i>
+ <svg class="age" id="ageR" aria-hidden="true"></svg><svg class="age hi" id="ageS" aria-hidden="true"></svg>
+ <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+ <div class="head">
+  <div class="badge"><b>DO MONITOR</b><small>SERVER RECEIVER · MODEL 69</small></div>
+  <span class="sp"></span>
+  <div class="clock"><b id="upd">--:--</b><small id="updSub">OFFLINE</small></div>
+  <div class="pilot"><span class="jewel off" id="pilot"></span><span class="eng" style="font-size:6.5px">POWER</span></div>
+ </div>
+
+ <div class="glass dial">
+  <div id="dial"></div>
+  <div class="lamps" id="tiles"></div>
+ </div>
+
+ <div class="controls">
+  <button class="ctl" id="knob" aria-label="ช่วงเวลาของกราฟ"><svg class="rknob" viewBox="0 0 96 84" aria-hidden="true">
+   <defs>
+    <radialGradient id="kCap" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e3df"/><stop offset=".75" stop-color="#a9aaa5"/><stop offset="1" stop-color="#7b7c77"/></radialGradient>
+    <linearGradient id="kSkirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5a58"/><stop offset=".5" stop-color="#262626"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient>
+    <radialGradient id="kShade" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="kSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+   </defs>
+   <g class="kscale">
+    <path d="M48 44 m-30.3 17.5 a35 35 0 1 1 60.6 0" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="48" y1="44" x2="48" y2="8" transform="rotate(-120 48 44)" stroke-dasharray="0 31 5 99"/><line x1="48" y1="44" x2="48" y2="8" transform="rotate(-45 48 44)" stroke-dasharray="0 31 5 99"/><line x1="48" y1="44" x2="48" y2="8" transform="rotate(45 48 44)" stroke-dasharray="0 31 5 99"/><line x1="48" y1="44" x2="48" y2="8" transform="rotate(120 48 44)" stroke-dasharray="0 31 5 99"/></g>
+    <text x="11" y="67">1H</text><text x="18" y="14">6H</text><text x="79" y="14">24H</text><text x="85" y="67">7D</text>
+   </g>
+   <ellipse cx="52" cy="50" rx="25" ry="25" fill="url(#kShade)"/>
+   <circle cx="48" cy="44" r="23" fill="url(#kSkirt)"/>
+   <g id="knobCap" style="transform-origin:48px 44px">
+    <circle cx="48" cy="44" r="21.5" fill="none" stroke="#9a9a96" stroke-width="3" stroke-dasharray="1.1 1.25"/>
+    <circle cx="48" cy="44" r="16.5" fill="url(#kCap)"/>
+    <g fill="none" stroke="#000" stroke-opacity=".07"><circle cx="48" cy="44" r="4"/><circle cx="48" cy="44" r="7"/><circle cx="48" cy="44" r="10"/><circle cx="48" cy="44" r="13"/></g>
+    <circle cx="48" cy="44" r="16.5" fill="url(#kSheen)"/>
+    <rect x="46.8" y="28.5" width="2.4" height="10" rx="1.2" fill="#1a1a1a"/>
+    <circle cx="48" cy="23.3" r="1.4" fill="#f4f1e6"/>
+   </g>
+   <circle cx="48" cy="44" r="16.5" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".6"/>
+  </svg><span class="eng">RANGE</span></button>
+  <button class="ctl" id="auto" aria-pressed="false" aria-label="รีเฟรชเองทุก 5 นาที"><span class="toggle"><span class="nut"></span><span class="bat"></span></span><span class="eng">AUTO</span></button>
+  <button class="ctl" id="reload" aria-label="รีเฟรช"><span class="push"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><span class="eng">REFRESH</span></button>
+  <button class="ctl" id="gear" aria-label="ตั้งค่าโทเค็น"><span class="push"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg></span><span class="eng">TOKEN</span></button>
+  <select id="range" aria-hidden="true" tabindex="-1">
+   <option value="3600">1H</option><option value="21600" selected>6H</option><option value="86400">24H</option><option value="604800">7D</option>
+  </select>
+ </div>
+
+ <nav class="selector" role="tablist" id="tabs">
+  <button role="tab" data-tab="overview" aria-selected="true">MAIN<small>ภาพรวม</small></button>
+  <button role="tab" data-tab="billing" aria-selected="false">BILL<small>บิล</small></button>
+  <button role="tab" data-tab="network" aria-selected="false">NET<small>เครือข่าย</small></button>
+  <button role="tab" data-tab="storage" aria-selected="false">BACKUP<small>สำรอง</small></button>
+  <button role="tab" data-tab="services" aria-selected="false">SVC<small>บริการ</small></button>
+  <button role="tab" data-tab="activity" aria-selected="false">LOG<small>ล่าสุด</small></button>
+ </nav>
+
+ <div id="preview" class="banner hide">ตัวอย่างหน้าตาบน claude.ai ใช้ข้อมูลตัวอย่าง ข้อมูลจริงดูได้ในแอป DO Monitor</div>
+ <div id="demoNote" class="banner hide">กำลังแสดงข้อมูลตัวอย่าง ไม่ใช่ข้อมูลจริงของบัญชีคุณ</div>
+ <div id="msg" class="banner hide"></div>
+
+ <section data-pane="overview">
+  <details class="alertbar" id="alertBar"><summary id="alertSum"><span class="dot info"></span>รอข้อมูล</summary><ul class="alerts" id="alertList"></ul></details>
+  <div id="ds"></div>
+  <div class="drops" id="drops"></div>
+ </section>
+
+ <section data-pane="billing" class="hide"><div class="sheet"><div class="ttl">BILLING<span>ค่าใช้จ่ายและบิล</span></div><div class="billtop"><div id="budgetVu"></div><div id="budgetTxt"></div></div><div class="grid2"><div id="bill"></div><div id="hist"></div></div></div></section>
+ <section data-pane="network" class="hide"><div class="sheet"><div class="ttl">NETWORK<span>โดเมนและเครือข่าย</span></div><div class="grid2" id="resNet"></div></div></section>
+ <section data-pane="storage" class="hide"><div class="sheet"><div class="ttl">BACKUP<span>สำรองข้อมูลและพื้นที่เก็บ</span></div><div class="grid2" id="resStore"></div></div></section>
+ <section data-pane="services" class="hide"><div class="sheet"><div class="ttl">SERVICES<span>บริการอื่นและการแจ้งเตือน</span></div><div class="grid2" id="resOther"></div></div></section>
+ <section data-pane="activity" class="hide"><div class="sheet"><div class="ttl">ACTIVITY<span>ความเคลื่อนไหวล่าสุด</span></div><div class="grid2" id="resAct"></div></div></section>
+
+ <section data-pane="settings" class="hide"><div class="sheet setup"><div class="ttl">TOKEN<span>โทเค็น DigitalOcean</span></div>
+  <p style="margin-top:0" id="where">หน้านี้ขอข้อมูลจาก DigitalOcean ตรงจากเบราว์เซอร์ของคุณ โทเค็นอยู่ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่อื่น</p>
+  <ol>
+   <li>เข้า <a href="https://cloud.digitalocean.com/account/api/tokens" target="_blank" rel="noopener">cloud.digitalocean.com/account/api/tokens</a> แล้วกด Generate New Token</li>
+   <li>ตั้งชื่อ เช่น dashboard-readonly เลือกวันหมดอายุ (แนะนำ 90 วัน)</li>
+   <li>ช่อง Scopes เลือก <b>Read Only</b> เท่านั้น โทเค็นแบบนี้ดูได้อย่างเดียว ลบหรือแก้อะไรไม่ได้</li>
+   <li>คัดลอกโทเค็นมาวางในช่องนี้</li>
+  </ol>
+  <form id="tokForm" class="form">
+   <input type="password" id="tok" placeholder="วางโทเค็นที่นี่" autocomplete="off" aria-label="โทเค็น DigitalOcean">
+   <label class="ck"><input type="checkbox" id="remember"> จำไว้ในเครื่องนี้</label>
+   <button type="submit" class="btn o">เชื่อมต่อ</button>
+   <button type="button" class="btn" id="demo">ดูตัวอย่าง</button>
+   <button type="button" class="btn" id="forget">ลบโทเค็น</button>
+  </form>
+  <p class="note">ถ้าไม่ติ๊ก "จำไว้" โทเค็นจะหายเมื่อปิด ถ้าติ๊ก คนที่ใช้เครื่องนี้ต่อจากคุณจะเปิดดูได้ ยกเลิกโทเค็นได้ทุกเมื่อที่หน้าเดียวกับที่สร้าง</p>
+  <h3 style="margin-top:18px">สีเครื่อง</h3>
+  <div class="finish"><button type="button" class="btn" data-finish="silver" aria-pressed="true">อะลูมิเนียมเงิน</button><button type="button" class="btn" data-finish="black" aria-pressed="false">ดำ</button></div>
+  <h3 style="margin-top:18px">DeepSeek API key</h3>
+  <p style="margin-top:0">ใช้ดูเครดิต DeepSeek ที่เหลือ สร้าง key ได้ที่ <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com/api_keys</a> key ของ DeepSeek ไม่มีแบบดูอย่างเดียว ใครได้ไปจะเรียกใช้ AI ด้วยเครดิตของคุณได้ จึงควรสร้าง key ใหม่แยกไว้ใช้กับแอปนี้อย่างเดียว และลบทิ้งที่หน้าเดิมได้ทุกเมื่อ แอปใช้ key นี้เรียกแค่ดูยอดเงินเท่านั้น</p>
+  <form id="dsForm" class="form">
+   <input type="password" id="dsk" placeholder="วาง DeepSeek API key" autocomplete="off" aria-label="DeepSeek API key">
+   <button type="submit" class="btn o">บันทึก</button>
+   <button type="button" class="btn" id="dsForget">ลบ key</button>
+  </form>
+
+ </div></section>
+</div>
+
+<script>
+{
+const API='https://api.digitalocean.com';
+const PREVIEW=!!self.claude;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null||v===''||isNaN(+v)?'–':(+v<0?'-':'')+'$'+Math.abs(+v).toFixed(2);
+const dt=v=>{if(!v)return '–';const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})};
+const day=v=>{if(!v)return '–';const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleDateString('th-TH',{dateStyle:'medium'})};
+const pct=v=>v==null||isNaN(v)?'–':Math.round(v)+'%';
+const store={get(k){try{return sessionStorage.getItem(k)??localStorage.getItem(k)}catch{return null}},
+  set(k,v,keep){try{(keep?localStorage:sessionStorage).setItem(k,v);(keep?sessionStorage:localStorage).removeItem(k)}catch{}},
+  del(k){try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch{}},
+  pref(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}}};
+
+let token=null,demo=false,timer=null,busy=false;
+
+/* In the Android app, requests go through the app (window.DOBridge), not the browser. */
+const BR=window.DOBridge||null,pend={};let seq=0;
+window.__doCb=(id,st,body)=>{const f=pend[id];delete pend[id];if(f)f(+st,body)};
+function bridgeGet(url,tok){return new Promise(res=>{const id='r'+(++seq);pend[id]=(status,body)=>res({status,body});BR.request(id,url,tok||'')})}
+async function getJson(url,tok){
+  if(BR){const {status,body}=await bridgeGet(url,tok);let j=null;try{j=JSON.parse(body)}catch{}
+    if(status>=200&&status<300)return j;const e=new Error(j?.message||(status?'HTTP '+status:'network'));if(status)e.status=status;throw e}
+  const r=await fetch(url,tok?{headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}}:{});
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=new Error(m||('HTTP '+r.status));e.status=r.status;throw e}
+  return r.json();
+}
+async function api(path){if(demo)return DEMO.get(path);return getJson(API+path,token)}
+async function safe(path){try{return {ok:true,data:await api(path)}}catch(e){return {ok:false,err:e}}}
+function errText(e){if(!e)return '';if(e.status===403)return 'โทเค็นนี้ไม่มีสิทธิ์อ่านส่วนนี้';if(e.status===404)return 'ไม่มี';if(e.status===429)return 'เรียกข้อมูลถี่เกินไป รอสักครู่แล้วรีเฟรช';return 'ดึงข้อมูลไม่ได้ ('+esc(e.message)+')'}
+
+/* ---------- tabs ---------- */
+function show(tab){
+  document.querySelectorAll('[data-pane]').forEach(s=>s.classList.toggle('hide',s.dataset.pane!==tab));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+  $('gear').classList.toggle('on',tab==='settings');
+  window.scrollTo(0,0);
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)show(b.dataset.tab)});
+$('gear').addEventListener('click',()=>show(document.querySelector('[data-pane=settings]').classList.contains('hide')?'settings':'overview'));
+
+/* ---------- VU meter ---------- */
+const CX=100,CY=122,R=84,SW=48;
+const ang=p=>-SW+2*SW*Math.max(0,Math.min(1.04,p));
+const pt=(p,r)=>{const a=ang(p)*Math.PI/180;return [CX+r*Math.sin(a),CY-r*Math.cos(a)]};
+const arc=(p0,p1,r)=>{const [x0,y0]=pt(p0,r),[x1,y1]=pt(p1,r);return `M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`};
+let vuN=0;
+function vu(o){
+  const tk=o.ticks.map(([p,l])=>{const [x0,y0]=pt(p,R-2),[x1,y1]=pt(p,R+8),[lx,ly]=pt(p,R+18);return `<line class="tk m" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/><text class="tl" x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">${esc(l)}</text>`}).join('');
+  const mn=(o.minor||[]).map(p=>{const [x0,y0]=pt(p,R),[x1,y1]=pt(p,R+5);return `<line class="tk" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`}).join('');
+  const sh=(o.needles||[]).map(n=>`<g transform="translate(2.5 3.5)" opacity=".28"><g class="ndl" data-a="${n.p==null?-SW:ang(n.p).toFixed(1)}" style="transform-origin:${CX}px ${CY}px;transform:rotate(${-SW}deg)"><line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY-R-6}" stroke="#000" style="filter:blur(.6px)"/></g></g>`).join('');
+  const nd=(o.needles||[]).map(n=>`<g class="ndl" data-a="${n.p==null?-SW:ang(n.p).toFixed(1)}" style="transform-origin:${CX}px ${CY}px;transform:rotate(${-SW}deg)"><line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY-R-6}" stroke="${n.color||'#111'}"/></g>`).join('');
+  return `<svg class="vu" viewBox="0 0 200 140" role="img" aria-label="${esc(o.name)} ${esc(o.read)}">
+   <rect class="face" x="2" y="2" width="196" height="136" rx="5"/><rect class="fox" x="2" y="2" width="196" height="98" filter="url(#foxF${(vuN++)%4})"/>
+   <path class="arc" d="${arc(0,1,R)}"/>${o.red!=null?`<path class="red" d="${arc(o.red,1,R+3)}"/>`:''}${o.redLo!=null?`<path class="red" d="${arc(0,o.redLo,R+3)}"/>`:''}${mn}${tk}
+   <text class="nm" x="${CX}" y="86">${esc(o.name)}</text>
+   ${sh}${nd}
+   <rect x="2" y="2" width="196" height="16" fill="url(#vuTopShade)"/>   <rect class="gl" x="2" y="2" width="196" height="98"/><rect class="hood" x="2" y="100" width="196" height="38"/><rect x="2" y="101" width="196" height="37" fill="url(#mesh)" opacity=".9"/><rect x="2" y="100" width="196" height="2" fill="#000" opacity=".6"/>
+   <text class="rd" x="12" y="126">${esc(o.read)}</text><text class="rd2" x="188" y="124">${esc(o.read2||'')}</text>
+  </svg>`;
+}
+function swing(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('.ndl').forEach(g=>g.style.transform=`rotate(${g.dataset.a}deg)`)))}
+const PCT={ticks:[[0,'0'],[.2,'20'],[.4,'40'],[.6,'60'],[.8,'80'],[1,'100']],minor:[.1,.3,.5,.7,.9],red:.8};
+const netP=v=>v==null?null:Math.log10(1+v)/Math.log10(11);
+const NET={ticks:[[0,'0'],[netP(.5),'.5'],[netP(1),'1'],[netP(2),'2'],[netP(5),'5'],[1,'10']],minor:[netP(.2),netP(3),netP(7.5)],red:netP(5)};
+const BUD={ticks:[[0,'0'],[.2,'25'],[.4,'50'],[.6,'75'],[.8,'100'],[1,'125']],minor:[.1,.3,.5,.7,.9],red:.8};
+
+/* ---------- metrics ---------- */
+function series(res,pick){const r=res?.data?.result||[];const s=pick?r.find(pick)||r[0]:r[0];return (s?.values||[]).map(([t,v])=>[+t,+v])}
+function cpuSeries(res){
+  const r=res?.data?.result||[];if(!r.length)return [];
+  const byT=new Map();
+  for(const s of r){const idle=s.metric?.mode==='idle';for(const [t,v] of s.values||[]){const o=byT.get(t)||{tot:0,idle:0};o.tot+=+v;if(idle)o.idle+=+v;byT.set(t,o)}}
+  const ts=[...byT.keys()].sort((a,b)=>a-b);const out=[];
+  for(let i=1;i<ts.length;i++){const a=byT.get(ts[i-1]),b=byT.get(ts[i]);const d=b.tot-a.tot,di=b.idle-a.idle;if(d>0)out.push([+ts[i],Math.max(0,Math.min(100,(1-di/d)*100))])}
+  return out;
+}
+const last=s=>s.length?s[s.length-1][1]:null;
+async function metrics(d,span){
+  const end=Math.floor(Date.now()/1000),start=end-span,q=`host_id=${d.id}&start=${start}&end=${end}`,m='/v2/monitoring/metrics/droplet/';
+  const [cpu,mt,ma,fs,ff,ld,bi,bo]=await Promise.all([
+    safe(m+'cpu?'+q),safe(m+'memory_total?'+q),safe(m+'memory_available?'+q),safe(m+'filesystem_size?'+q),safe(m+'filesystem_free?'+q),safe(m+'load_1?'+q),
+    safe(m+'bandwidth?'+q+'&interface=public&direction=inbound'),safe(m+'bandwidth?'+q+'&interface=public&direction=outbound')]);
+  const root=s=>s.metric?.mountpoint==='/';
+  const c=cpu.ok?cpuSeries(cpu.data):[];
+  const tot=last(series(mt.data)),av=last(series(ma.data));
+  const fsz=last(series(fs.data,root)),ffr=last(series(ff.data,root));
+  const bin=series(bi.data),bout=series(bo.data);
+  return {ok:cpu.ok,err:cpu.err,cpu:c,cpuNow:last(c),cpuMax:c.length?Math.max(...c.map(x=>x[1])):null,
+    mem:tot&&av!=null?(1-av/tot)*100:null,memTot:tot,disk:fsz&&ffr!=null?(1-ffr/fsz)*100:null,diskTot:fsz,
+    load:last(series(ld.data)),inNow:last(bin),outNow:last(bout),hasData:c.length>0||tot!=null};
+}
+function spark(s){
+  if(s.length<2)return '';
+  const t0=s[0][0],t1=s[s.length-1][0]||t0+1,W=300,H=34;
+  const pts=s.map(([t,v])=>[((t-t0)/(t1-t0||1))*W,H-2-(v/100)*(H-4)]);
+  const line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="กราฟ CPU"><polygon points="0,${H} ${line} ${W},${H}"/><polyline points="${line}"/></svg>`;
+}
+const gb=b=>b==null?'':(b/1073741824).toFixed(b>=10*1073741824?0:1)+'G';
+const mbps=v=>v==null||isNaN(v)?'–':(v<1?(v*1000).toFixed(0)+'k':v.toFixed(1)+'M');
+
+/* ---------- render helpers ---------- */
+function table(cols,rows){
+  if(!rows.length)return '<div class="empty">ไม่มี</div>';
+  return `<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function block(title,res,key,cols){
+  let body,n=null;
+  if(!res.ok)body=`<div class="empty">${errText(res.err)}</div>`;
+  else{let rows=key?res.data[key]:res.data;n=Array.isArray(rows)?rows.length:(rows?1:0);if(rows&&!Array.isArray(rows))rows=[rows];body=table(cols,rows||[])}
+  return `<div style="margin-bottom:12px"><h3>${esc(title)}${n!=null?` <span class="cnt">[${n}]</span>`:''}</h3>${body}</div>`;
+}
+const P=(s,c)=>`<span class="pill ${c||''}">${esc(s)}</span>`;
+function note(t){$('msg').textContent=t;$('msg').classList.toggle('hide',!t)}
+
+/* ---------- main load ---------- */
+async function load(){
+  if(busy||(!token&&!demo))return;busy=true;$('reload').classList.add('spin');note('');
+  try{await draw()}finally{busy=false;$('reload').classList.remove('spin')}
+}
+async function draw(){
+  const span=+$('range').value;
+  const get=p=>safe(p);
+  const [acc,bal,hist,inv,drops,fw,dom,snap,vol,rip,lb,db,apps,k8s,cert,up,alert,proj,act,cdn,reg,keys]=await Promise.all([
+    get('/v2/account'),get('/v2/customers/my/balance'),get('/v2/customers/my/billing_history?per_page=12'),get('/v2/customers/my/invoices?per_page=6'),
+    get('/v2/droplets?per_page=200'),get('/v2/firewalls?per_page=200'),get('/v2/domains?per_page=200'),get('/v2/snapshots?per_page=200'),
+    get('/v2/volumes?per_page=200'),get('/v2/reserved_ips?per_page=200'),get('/v2/load_balancers?per_page=200'),get('/v2/databases'),
+    get('/v2/apps?per_page=200'),get('/v2/kubernetes/clusters?per_page=200'),get('/v2/certificates?per_page=200'),get('/v2/uptime/checks?per_page=200'),
+    get('/v2/monitoring/alerts?per_page=200'),get('/v2/projects?per_page=200'),get('/v2/actions?per_page=15'),get('/v2/cdn/endpoints?per_page=200'),
+    get('/v2/registry'),get('/v2/account/keys?per_page=200')]);
+
+  if(!acc.ok&&acc.err?.status===401){note('โทเค็นใช้ไม่ได้ (หมดอายุหรือถูกยกเลิก) ใส่โทเค็นใหม่ที่ปุ่มตั้งค่า');$('updSub').textContent='NO AUTH';show('settings');return}
+  if(!acc.ok&&!acc.err?.status){note(PREVIEW?'หน้านี้บน claude.ai ต่อ DigitalOcean ไม่ได้':'ต่อ DigitalOcean ไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดรีเฟรช');$('updSub').textContent='OFFLINE';return}
+
+  const D=drops.ok?drops.data.droplets||[]:[];
+  const M=await Promise.all(D.map(d=>(d.features||[]).includes('monitoring')||demo?metrics(d,span):Promise.resolve(null)));
+  const ups=up.ok?(up.data.checks||[]):[];
+  const upState=await Promise.all(ups.map(c=>safe('/v2/uptime/checks/'+c.id+'/state')));
+  const status=await (demo?Promise.resolve(DEMO.status):getJson('https://status.digitalocean.com/api/v2/summary.json').catch(()=>null));
+
+  const A=acc.ok?acc.data.account:{},B=bal.ok?bal.data:{};
+  const fwFor=id=>(fw.ok?fw.data.firewalls||[]:[]).filter(f=>(f.droplet_ids||[]).includes(id));
+
+  /* alerts */
+  const al=[];const add=(c,t,x)=>al.push({c,t,x});
+  if(acc.ok&&A.status&&A.status!=='active')add('bad','บัญชีอยู่ในสถานะ '+A.status,A.status_message||'');
+  if(bal.ok&&+B.account_balance>0)add('warn','มียอดค้างชำระจากรอบก่อน '+money(B.account_balance),'ยังไม่รวมค่าใช้งานเดือนนี้');
+  if(!bal.ok)add('info','ดูยอดเงินไม่ได้',errText(bal.err));
+  D.forEach((d,i)=>{const m=M[i];
+    if(d.status!=='active')add('bad',d.name+' ไม่ได้ทำงาน','สถานะ '+d.status);
+    if(m){if(m.cpuNow>=85)add('warn',d.name+' CPU สูง '+pct(m.cpuNow),'');
+      if(m.mem>=90)add(m.mem>=97?'bad':'warn',d.name+' แรมใกล้เต็ม '+pct(m.mem),'');
+      if(m.disk>=85)add(m.disk>=95?'bad':'warn',d.name+' ดิสก์ใกล้เต็ม '+pct(m.disk),'');
+      if(!m.hasData)add('info',d.name+' ยังไม่มีตัวเลขการใช้งาน','ตัววัดผลอาจหยุดทำงาน')}
+    else add('info',d.name+' ยังไม่ได้เปิดตัววัดผล','จึงไม่เห็นเข็ม CPU แรม ดิสก์');
+    if(!(d.features||[]).includes('backups'))add('info',d.name+' ไม่มีสำรองข้อมูลอัตโนมัติ','');
+    if(fw.ok&&!fwFor(d.id).length)add('info',d.name+' ไม่มีไฟร์วอลล์ของ DigitalOcean','ถ้าตั้ง ufw ในเครื่องแล้วก็ไม่เป็นไร');
+  });
+  ups.forEach((c,i)=>{const s=upState[i];const rg=s.ok?Object.values(s.data.state?.regions||{}):[];if(rg.some(r=>r.status==='DOWN'))add('bad','เว็บ '+c.name+' เข้าไม่ได้',c.target)});
+  if(cert.ok)(cert.data.certificates||[]).forEach(c=>{const d=(new Date(c.not_after)-Date.now())/864e5;if(d<14)add(d<0?'bad':'warn','ใบรับรอง '+c.name+(d<0?' หมดอายุแล้ว':' หมดอายุใน '+Math.ceil(d)+' วัน'),'')});
+  if(status&&status.incidents?.length)status.incidents.forEach(x=>add('warn','DigitalOcean แจ้งปัญหา: '+x.name,x.status));
+  dsRender(await dsLoad(),add);
+  const order={bad:0,warn:1,info:2};al.sort((a,b)=>order[a.c]-order[b.c]);
+  const nBad=al.filter(a=>a.c==='bad').length,nWarn=al.filter(a=>a.c==='warn').length,nInfo=al.length-nBad-nWarn;
+  const worst=nBad?'bad':nWarn?'warn':'ok';
+  $('alertSum').innerHTML=`<span class="dot ${worst==='ok'?'':worst}"></span>`+esc(nBad+nWarn?`${nBad+nWarn} เรื่องต้องดู`+(nInfo?` · ${nInfo} ข้อแนะนำ`:''):nInfo?`ระบบปกติ · ${nInfo} ข้อแนะนำ`:'ระบบปกติทั้งหมด');
+  $('alertList').innerHTML=al.map(a=>`<li><span class="dot ${a.c}"></span><span><strong>${esc(a.t)}</strong><span class="x">${esc(a.x)}</span></span></li>`).join('');
+  if(nBad)$('alertBar').open=true;
+
+  /* tiles */
+  const off=D.filter(d=>d.status!=='active').length;
+  const monthly=D.reduce((s,d)=>s+(+d.size?.price_monthly||0),0);
+  const now=new Date(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),frac=(now.getDate()-1+now.getHours()/24)/dim;
+  const use=+B.month_to_date_usage,est=frac>0.03&&!isNaN(use)?use/frac:null,bud=est!=null&&monthly>0?est/monthly*100:null;
+  const st=A.status==='active'?['OK','ok']:A.status?[A.status.toUpperCase(),'bad']:['–',''];
+  $('tiles').innerHTML=[
+    ['ACCOUNT',st[0],st[1]||'on','overview'],
+    ['SERVERS',(D.length-off)+'/'+D.length,off?'bad':'ok','overview'],
+    ['DUE NOW',money(B.month_to_date_balance),+B.account_balance>0?'warn':'on','billing'],
+    ['ALERTS',String(nBad+nWarn),nBad?'bad':nWarn?'warn':'ok','overview'],
+  ].map(([s,b,c,t])=>`<button class="lamp on ${c}" data-go="${t}">${s}<b>${esc(b)}</b></button>`).join('');
+  $('dial').innerHTML=dial(est,monthly,now.getDate(),dim);
+  $('pilot').classList.remove('off');
+
+  /* droplets */
+  $('drops').innerHTML=drops.ok?(D.length?D.map((d,i)=>{const m=M[i];const ip=(d.networks?.v4||[]).find(n=>n.type==='public')?.ip_address||'';
+    const ok=d.status==='active';const fws=fwFor(d.id);const bk=(d.features||[]).includes('backups');
+    const meters=m?(m.hasData?`<div class="meters">
+        ${vu({...PCT,name:'CPU',needles:[{p:m.cpuNow/100,color:'#1a120a'}],read:pct(m.cpuNow),read2:'PK '+pct(m.cpuMax)})}
+        ${vu({...PCT,name:'RAM',needles:[{p:m.mem/100,color:'#1a120a'}],read:pct(m.mem),read2:gb(m.memTot)})}
+        ${vu({...PCT,name:'DISK',needles:[{p:m.disk/100,color:'#1a120a'}],read:pct(m.disk),read2:gb(m.diskTot)})}
+        ${vu({...NET,name:'NET',needles:[{p:netP(m.inNow),color:'#1a120a'},{p:netP(m.outNow),color:'#b01e0e'}],read:(m.inNow==null?'–':m.inNow.toFixed(2))+' / '+(m.outNow==null?'–':m.outNow.toFixed(2)),read2:'MBPS IN·OUT'})}
+       </div>${spark(m.cpu)}`
+       :`<div class="nomon">${m.ok?'ยังไม่มีตัวเลขในช่วงเวลานี้':esc(errText(m.err))}</div>`)
+      :`<div class="nomon">ยังไม่ได้เปิดตัววัดผลของ DigitalOcean จึงไม่มีเข็ม CPU แรม ดิสก์ ติดตั้งในเครื่องด้วยคำสั่งนี้ (สิทธิ์ root)<pre><code>curl -sSL https://repos.insights.digitalocean.com/install.sh | sudo bash</code></pre></div>`;
+    return `<div class="unit"><div class="lbl"><span class="led ${ok?'':'bad'}"></span><b class="dymo">${esc(d.name)}</b><span>${esc([d.region?.slug,d.vcpus+' vCPU',(d.size?.memory/1024)+' GB',ip].filter(Boolean).join(' · ').toUpperCase())}</span></div>
+      ${meters}
+      <div class="chips">${ok?'':`<span class="chip warn">${esc(d.status)}</span>`}<span class="chip"><i>LOAD</i> ${m?.load!=null?m.load.toFixed(2):'–'}</span><span class="chip"><i>COST</i> $${esc((+d.size?.price_monthly||0).toFixed(0))}/MO</span><span class="chip ${bk?'':'warn'}"><i>BACKUP</i> ${bk?'ON':'OFF'}</span><span class="chip ${fws.length?'':'warn'}"><i>FW</i> ${esc((fws.map(f=>f.name).join(',')||'NONE').toUpperCase())}</span><span class="chip"><i>SNAP</i> ${(d.snapshot_ids||[]).length}</span></div>
+    </div>`}).join(''):'<p class="empty">ไม่มีเครื่องในบัญชีนี้</p>'):`<p class="empty">${errText(drops.err)}</p>`;
+  swing($('drops'));
+
+  /* billing */
+  $('budgetVu').innerHTML=vu({...BUD,name:'BUDGET',needles:[{p:bud==null?null:bud/125,color:'#c0301f'}],read:est==null?'–':money(est),read2:'EST/MO'});swing($('budgetVu'));
+  $('budgetTxt').innerHTML=`<p style="margin:0">ถ้าใช้แบบนี้ทั้งเดือน คาดว่าจะเป็น <b>${est==null?'–':money(est)}</b> เทียบกับค่าเครื่องเต็มเดือน ${money(monthly)}</p><p class="note">ใช้ไปแล้ว ${money(B.month_to_date_usage)} · ยอดค้างจากรอบก่อน ${money(B.account_balance)}</p>`;
+  const invPrev=inv.ok?inv.data.invoice_preview:null;
+  $('bill').innerHTML=`<h3>ยอดตอนนี้</h3>${bal.ok?table([['รายการ',r=>esc(r[0])],['จำนวน',r=>esc(r[1]),'num']],[
+      ['ใช้ไปแล้วเดือนนี้',money(B.month_to_date_usage)],['ยอดค้างจากรอบก่อน (ติดลบคือเครดิต)',money(B.account_balance)],['ยอดรวมที่ต้องจ่ายตอนนี้',money(B.month_to_date_balance)],
+      ...(invPrev?[['บิลรอบถัดไป (ประมาณ) '+(invPrev.invoice_period||''),money(invPrev.amount)]]:[])])+`<p class="note">ยอด ณ ${dt(B.generated_at)}</p>`:`<div class="empty">${errText(bal.err)}</div>`}
+    <h3>บิลย้อนหลัง</h3>${inv.ok?table([['รอบ',r=>esc(r.invoice_period)],['จำนวน',r=>money(r.amount),'num'],['อัปเดต',r=>day(r.updated_at)]],inv.data.invoices||[]):`<div class="empty">${errText(inv.err)}</div>`}`;
+  $('hist').innerHTML=`<h3>การจ่ายเงินและรายการบิล</h3>${hist.ok?table([['วันที่',r=>day(r.date)],['รายการ',r=>esc(r.description)],['จำนวน',r=>money(r.amount),'num']],hist.data.billing_history||[]):`<div class="empty">${errText(hist.err)}</div>`}
+    <p class="note">ดูและจ่ายบิลได้ที่ <a href="https://cloud.digitalocean.com/account/billing" target="_blank" rel="noopener">หน้า Billing ของ DigitalOcean</a></p>`;
+
+  /* resources */
+  const dname=id=>D.find(d=>d.id===id)?.name||id;
+  $('resNet').innerHTML=[
+    block('โดเมน',dom,'domains',[['ชื่อ',r=>esc(r.name)],['TTL',r=>esc(r.ttl),'num']]),
+    block('ไฟร์วอลล์',fw,'firewalls',[['ชื่อ',r=>esc(r.name)],['สถานะ',r=>esc(r.status)],['พอร์ตที่เปิดรับ',r=>esc([...new Set((r.inbound_rules||[]).map(x=>x.ports==='0'?'ทั้งหมด':x.ports))].join(', ')||'–')],['ครอบเครื่อง',r=>esc((r.droplet_ids||[]).map(dname).join(', ')||'ไม่มี')]]),
+    block('IP สำรอง (Reserved IP)',rip,'reserved_ips',[['IP',r=>esc(r.ip)],['ภูมิภาค',r=>esc(r.region?.slug)],['ผูกกับ',r=>r.droplet?esc(r.droplet.name):P('ไม่ได้ผูก','warn')]]),
+    block('ตัวกระจายโหลด',lb,'load_balancers',[['ชื่อ',r=>esc(r.name)],['สถานะ',r=>esc(r.status)],['IP',r=>esc(r.ip)],['เครื่อง',r=>esc((r.droplet_ids||[]).length)]]),
+    block('ใบรับรอง SSL',cert,'certificates',[['ชื่อ',r=>esc(r.name)],['สถานะ',r=>esc(r.state)],['หมดอายุ',r=>day(r.not_after)]]),
+    block('CDN',cdn,'endpoints',[['ต้นทาง',r=>esc(r.origin)],['ปลายทาง',r=>esc(r.endpoint)]]),
+  ].join('');
+  $('resStore').innerHTML=[
+    block('สแนปช็อต',snap,'snapshots',[['ชื่อ',r=>esc(r.name)],['ประเภท',r=>esc(r.resource_type)],['ขนาด',r=>esc(r.size_gigabytes)+' GB','num'],['สร้างเมื่อ',r=>day(r.created_at)]]),
+    block('สำรองข้อมูลอัตโนมัติ',{ok:true,data:{d:D}},'d',[['เครื่อง',r=>esc(r.name)],['สถานะ',r=>(r.features||[]).includes('backups')?P('ON'):P('OFF','warn')],['จำนวนชุด',r=>esc((r.backup_ids||[]).length),'num']]),
+    block('ดิสก์เสริม (Volume)',vol,'volumes',[['ชื่อ',r=>esc(r.name)],['ขนาด',r=>esc(r.size_gigabytes)+' GB','num'],['ติดกับ',r=>esc((r.droplet_ids||[]).map(dname).join(', ')||'ไม่ได้ติด')]]),
+    block('ที่เก็บ Container',reg,'registry',[['ชื่อ',r=>esc(r.name)],['ใช้พื้นที่',r=>esc(gb(r.storage_usage_bytes)),'num']]),
+  ].join('');
+  $('resOther').innerHTML=[
+    block('ตรวจว่าเว็บเปิดได้ (Uptime)',up,'checks',[['ชื่อ',r=>esc(r.name)],['ตรวจที่',r=>esc(r.target)],['ผล',r=>{const s=upState[ups.indexOf(r)];const rg=s?.ok?Object.values(s.data.state?.regions||{}):[];return rg.length?(rg.some(x=>x.status==='DOWN')?P('DOWN','bad'):P('UP')):'–'}]]),
+    block('กฎแจ้งเตือน',alert,'policies',[['รายละเอียด',r=>esc(r.description||r.type)],['เงื่อนไข',r=>esc((r.compare==='GreaterThan'?'> ':'< ')+r.value+' นาน '+r.window)],['เปิดอยู่',r=>r.enabled?P('ON'):P('OFF','warn')]]),
+    block('ฐานข้อมูล',db,'databases',[['ชื่อ',r=>esc(r.name)],['ชนิด',r=>esc(r.engine+' '+(r.version||''))],['สถานะ',r=>esc(r.status)],['ขนาด',r=>esc(r.size)]]),
+    block('แอป (App Platform)',apps,'apps',[['ชื่อ',r=>esc(r.spec?.name)],['สถานะ',r=>esc(r.active_deployment?.phase||'–')],['ลิงก์',r=>esc(r.live_url||'–')]]),
+    block('Kubernetes',k8s,'kubernetes_clusters',[['ชื่อ',r=>esc(r.name)],['สถานะ',r=>esc(r.status?.state)],['กลุ่มเครื่อง',r=>esc((r.node_pools||[]).length),'num']]),
+    block('โปรเจกต์',proj,'projects',[['ชื่อ',r=>esc(r.name)],['ใช้ทำ',r=>esc(r.purpose)],['หลัก',r=>r.is_default?'ใช่':'']]),
+    block('กุญแจ SSH',keys,'ssh_keys',[['ชื่อ',r=>esc(r.name)]]),
+  ].join('');
+  $('resAct').innerHTML=block('สิ่งที่เกิดขึ้นในบัญชี',act,'actions',[['เมื่อ',r=>dt(r.started_at)],['เรื่อง',r=>esc(r.type)],['กับ',r=>esc(r.resource_type)+' '+esc(r.resource_type==='droplet'?dname(r.resource_id):r.resource_id)],['ผล',r=>r.status==='errored'?P('ERROR','bad'):esc(r.status)]])
+    +`<div><h3>สถานะระบบ DigitalOcean</h3>${status?`<p>${esc(status.status?.description||'–')}</p>${(status.incidents||[]).map(x=>`<p>${P(x.status,'warn')} ${esc(x.name)}</p>`).join('')}`:'<div class="empty">ดึงไม่ได้ ดูเองที่ <a href="https://status.digitalocean.com" target="_blank" rel="noopener">status.digitalocean.com</a></div>'}</div>`;
+
+  $('upd').firstChild.textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  $('updSub').textContent=demo?'SAMPLE':'LIVE';
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&b.dataset.go!=='overview')show(b.dataset.go)});
+
+
+/* ---------- tuning-dial style budget scale ---------- */
+function dial(est,monthly,today,dim){
+  const W=360,L=18,Rr=W-18,top=24,bot=52;
+  const max=Math.max(10,Math.ceil(Math.max(monthly*1.3,(est||0)*1.1)/5)*5);
+  const step=max>60?5:1,lab=max>60?20:5;
+  const x=v=>L+(Rr-L)*Math.max(0,Math.min(1,v/max));
+  let t='';
+  for(let v=0;v<=max;v+=step){const X=x(v).toFixed(1),maj=v%lab===0;t+=`<line class="sc" x1="${X}" y1="${top}" x2="${X}" y2="${top-(maj?8:4)}"/>`;if(maj)t+=`<text class="lb" x="${X}" y="${top-11}">${v}</text>`}
+  const dx=d=>L+(Rr-L)*((d-1)/(dim-1));
+  for(let d=1;d<=dim;d++){const X=dx(d).toFixed(1),maj=d===1||d%5===0;t+=`<line class="sc" x1="${X}" y1="${bot}" x2="${X}" y2="${bot+(maj?6:3)}"/>`;if(maj)t+=`<text class="lb" style="font-size:9px" x="${X}" y="${bot+15}">${d}</text>`}
+  const px=est==null?L:x(est),mx=x(monthly),tx=dx(today);
+  return `<svg viewBox="0 0 ${W} 72" role="img" aria-label="คาดการณ์ค่าใช้จ่ายทั้งเดือน ${est==null?'–':money(est)}">
+   <defs><linearGradient id="dialLight" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb84d" stop-opacity="0"/><stop offset=".5" stop-color="#ffb84d" stop-opacity=".22"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></linearGradient></defs>
+   <rect x="0" y="${top+2}" width="${W}" height="${bot-top-4}" fill="url(#dialLight)"/>
+   <line class="sc" x1="${L}" y1="${top}" x2="${Rr}" y2="${top}"/><line class="sc" x1="${L}" y1="${bot}" x2="${Rr}" y2="${bot}"/>
+   ${t}
+   <text class="cap" x="${L}" y="${(top+bot)/2+2}">USD</text><text class="cap" x="${Rr}" y="${(top+bot)/2+2}" text-anchor="end">DAY</text>
+   <path d="M${mx.toFixed(1)} ${top+1} l-3.5 0 l3.5 6 l3.5 -6z" fill="#7dff9a" filter="url(#glow)"/>
+   <path d="M${tx.toFixed(1)} ${bot-1} l-3.5 0 l3.5 -6 l3.5 6z" fill="#f0c278"/>
+   ${est==null?'':`<rect x="${(px-0.2).toFixed(1)}" y="${top-17}" width="2.4" height="${bot-top+25}" fill="#000" opacity=".5"/><rect x="${(px-1.2).toFixed(1)}" y="${top-18}" width="2.4" height="${bot-top+25}" fill="#ff3b1f" filter="url(#glow)"/>`}
+   ${est==null?'':`<text class="cap" x="${(px<W/2?px+6:px-6).toFixed(1)}" y="${(top+bot)/2+2}" text-anchor="${px<W/2?'start':'end'}" style="fill:#ff8a6a;font-size:7px">EST ${money(est)}</text>`}
+  </svg>`;
+}
+
+
+/* ---------- DeepSeek API credit ---------- */
+const DS_URL='https://api.deepseek.com/user/balance';
+let dsKey=null;
+const FUEL={ticks:[[0,'E'],[.25,'¼'],[.5,'½'],[.75,'¾'],[1,'F']],minor:[.125,.375,.625,.875],redLo:.2};
+function dsHist(bal){
+  // one reading per hour, kept on this device, to estimate how fast credit is used
+  let h=[];try{h=JSON.parse(localStorage.getItem('ds_hist')||'[]')}catch{}
+  const now=Date.now();
+  if(bal!=null&&(!h.length||now-h[h.length-1][0]>3600e3||bal>h[h.length-1][1]+0.005)){h.push([now,bal]);h=h.slice(-200);try{localStorage.setItem('ds_hist',JSON.stringify(h))}catch{}}
+  return h;
+}
+function dsRate(h){
+  // dollars per day over the last 7 days, ignoring top-ups
+  const now=Date.now(),w=h.filter(x=>now-x[0]<7*864e5);if(w.length<2)return null;
+  let used=0;for(let i=1;i<w.length;i++){const d=w[i-1][1]-w[i][1];if(d>0)used+=d}
+  const days=(w[w.length-1][0]-w[0][0])/864e5;return days>0.25?used/days:null;
+}
+async function dsLoad(){
+  if(demo)return {ok:true,data:{is_available:true,balance_infos:[{currency:'USD',total_balance:'7.42',granted_balance:'0.00',topped_up_balance:'7.42'}]},rate:0.31,peak:10};
+  if(!dsKey)return null;
+  try{const data=await getJson(DS_URL,dsKey);return {ok:true,data}}catch(e){return {ok:false,err:e}}
+}
+function dsRender(r,add){
+  const head=(led,meta)=>`<div class="lbl"><span class="led ${led}"></span><b class="dymo">DEEPSEEK API</b><span>${esc(meta)}</span></div>`;
+  if(!r){$('ds').innerHTML=`<div class="unit">${head('bad','ยังไม่ได้ใส่ API KEY · กดปุ่ม TOKEN')}<div class="meters ds">${vu({...FUEL,name:'CREDIT',needles:[{p:0}],read:'–',read2:'NO KEY'})}<div class="glass dsread"><svg class="spacer" viewBox="0 0 200 140" aria-hidden="true"></svg><div class="dsgrid"><div class="nx big"><small>BALANCE</small><b>–</b></div></div></div></div></div>`;swing($('ds'));return}
+  if(!r.ok){$('ds').innerHTML=`<div class="unit">${head('bad',r.err?.status===401?'API KEY ใช้ไม่ได้':'ต่อ DEEPSEEK ไม่ได้')}<div class="nomon">${r.err?.status===401?'API key ของ DeepSeek ใช้ไม่ได้ ใส่ใหม่ที่ปุ่ม TOKEN':esc(errText(r.err))+(BR?'':' · หน้าเว็บอาจถูกบล็อก ใช้ในแอปได้')}</div></div>`;add('warn','ดูเครดิต DeepSeek ไม่ได้','');return}
+  const infos=r.data?.balance_infos||[];
+  const b=infos.find(x=>x.currency==='USD')||infos[0]||{};
+  const bal=+b.total_balance,cur=b.currency||'',sym=cur==='USD'?'$':cur==='CNY'?'¥':'';
+  const h=demo?[]:dsHist(isNaN(bal)?null:bal);
+  let peak=r.peak??0;if(!demo){try{peak=Math.max(+localStorage.getItem('ds_peak')||0,bal||0);localStorage.setItem('ds_peak',String(peak))}catch{peak=bal}}
+  const rate=r.rate??dsRate(h),days=rate&&rate>0?bal/rate:null;
+  const ok=r.data?.is_available!==false;
+  const p=peak>0?bal/peak:0;
+  if(!ok)add('bad','เครดิต DeepSeek หมด','API ใช้งานไม่ได้จนกว่าจะเติมเงิน');
+  else if(days!=null&&days<7)add('warn','เครดิต DeepSeek น่าจะหมดใน '+Math.max(1,Math.round(days))+' วัน','เหลือ '+sym+bal.toFixed(2));
+  else if(p<.2)add('warn','เครดิต DeepSeek เหลือน้อย',sym+bal.toFixed(2));
+  const f=v=>isNaN(+v)?'–':sym+(+v).toFixed(2);
+  $('ds').innerHTML=`<div class="unit">${head(ok?'':'bad',(ok?'API OK':'API หยุดใช้งาน')+' · '+cur)}<div class="meters ds">
+    ${vu({...FUEL,name:'CREDIT',needles:[{p:Math.min(1,p)}],read:f(bal),read2:'OF '+f(peak)})}
+    <div class="glass dsread"><svg class="spacer" viewBox="0 0 200 140" aria-hidden="true"></svg><div class="dsgrid">
+     <div class="nx big"><small>BALANCE ${esc(cur)}</small><b>${esc(f(bal))}</b></div>
+     <div class="nx"><small>DAYS LEFT</small><b class="${days!=null&&days<7?'warn':''}">${days==null?'–':'~'+Math.round(days)}</b></div>
+     <div class="nx"><small>USE / DAY</small><b>${rate==null?'–':sym+rate.toFixed(2)}</b></div>
+     <div class="nx"><small>PAID BAL</small><b class="${+b.topped_up_balance?'':'zero'}">${esc(f(b.topped_up_balance))}</b></div>
+     <div class="nx"><small>FREE BAL</small><b class="${+b.granted_balance?'':'zero'}">${esc(f(b.granted_balance))}</b></div>
+    </div></div></div></div>`;
+  swing($('ds'));
+}
+
+/* ---------- idle placeholders ---------- */
+function idle(){
+  dsRender(null,()=>{});
+  const n=new Date();
+  $('tiles').innerHTML=['ACCOUNT','SERVERS','DUE NOW','ALERTS'].map(t=>`<div class="lamp">${t}<b>–</b></div>`).join('');
+  $('dial').innerHTML=dial(null,10,n.getDate(),new Date(n.getFullYear(),n.getMonth()+1,0).getDate());
+  $('pilot').classList.add('off');
+  $('drops').innerHTML=`<div class="unit"><div class="lbl"><span class="led bad"></span><b>NO SIGNAL</b><span>ใส่โทเค็นที่ปุ่ม TOKEN</span></div><div class="meters">${['CPU','RAM','DISK'].map(x=>vu({...PCT,name:x,needles:[{p:0}],read:'–',read2:'NO SIG'})).join('')}${vu({...NET,name:'NET',needles:[{p:0}],read:'–',read2:'NO SIG'})}</div></div>`;
+}
+
+/* ---------- age: rust, pitting, run marks and scratches (drawn once) ---------- */
+function age(){
+  let sd=7;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  const spots=[[0,0,120],['100%',0,95],[0,'100%',150],['100%','100%',130],['50%','100%',70],['22%','100%',60],['78%','100%',55],['3%','26%',16],['97%','34%',14],['46%','29%',11],['2%','55%',18],['98%','61%',15],['60%','47%',9],['4%','80%',14],['96%','86%',17],['38%','72%',10],['71%','6%',12],['30%','4%',10]]
+    .map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#rg)"/>`).join('');
+  const runs=[[12,18],[18,30]].map(([x,h])=>`<ellipse cx="${x}" cy="${40+h}" rx="5" ry="${40+h}" fill="url(#rg)"/>`).join('')
+    +`<svg x="100%" overflow="visible"><ellipse cx="-14" cy="70" rx="5" ry="60" fill="url(#rg)"/></svg>`;
+  $('ageR').innerHTML=`<defs>
+   <filter id="rustF" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".045 .06" numOctaves="5" seed="7"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .2  0 0 0 0 .05  9 0 0 0 -4.3"/></filter>
+   <filter id="pitF" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".003 .7" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  3 0 0 0 -1.45"/></filter><filter id="coreF" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="12"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .12  0 0 0 0 .03  10 0 0 0 -5.6"/></filter>
+   <radialGradient id="rg"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <mask id="rustM" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">${spots}${runs}</mask>
+  </defs>
+  <rect width="100%" height="100%" filter="url(#rustF)" mask="url(#rustM)"/>
+  <rect width="100%" height="100%" filter="url(#coreF)" mask="url(#rustM)"/><rect width="100%" height="100%" filter="url(#pitF)" opacity=".18"/>
+  ${Array.from({length:14},()=>{const a=rnd()*Math.PI,l=20+rnd()*90;return `<svg x="${(rnd()*100).toFixed(1)}%" y="${(rnd()*100).toFixed(1)}%" overflow="visible"><line x2="${(Math.cos(a)*l).toFixed(1)}" y2="${(Math.sin(a)*l).toFixed(1)}" stroke="#3a3530" stroke-opacity=".28" stroke-width=".7"/></svg>`}).join('')}`;
+  $('ageS').innerHTML=Array.from({length:42},()=>{const l=8+rnd()*32,a=(rnd()-.5)*1.4,bx=(Math.cos(a)*l).toFixed(1),by=(Math.sin(a)*l).toFixed(1),cx=(Math.cos(a)*l/2-Math.sin(a)*l*.15).toFixed(1),cy=(Math.sin(a)*l/2+Math.cos(a)*l*.15).toFixed(1),o=(.18+rnd()*.25).toFixed(2);
+    return `<svg x="${(rnd()*100).toFixed(1)}%" y="${(rnd()*100).toFixed(1)}%" overflow="visible"><path d="M0 0Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width=".8"/></svg>`}).join('');
+}
+/* ---------- controls ---------- */
+const KNOB=[-120,-45,45,120];
+function knobSync(){$('knobCap').style.transform=`rotate(${KNOB[$('range').selectedIndex]||0}deg)`;$('knob').setAttribute('aria-label','ช่วงเวลา '+$('range').options[$('range').selectedIndex].text)}
+$('knob').addEventListener('click',()=>{const r=$('range');r.selectedIndex=(r.selectedIndex+1)%r.options.length;knobSync();r.dispatchEvent(new Event('change'))});
+function setAuto(on){$('auto').classList.toggle('on',on);$('auto').setAttribute('aria-pressed',String(on));clearInterval(timer);if(on)timer=setInterval(()=>{if(!document.hidden)load()},300000)}
+function start(){$('demoNote').classList.toggle('hide',!demo||PREVIEW);show('overview');load()}
+$('tokForm').addEventListener('submit',e=>{e.preventDefault();const v=$('tok').value.trim();if(!v)return;token=v;demo=false;store.set('do_token',v,$('remember').checked);$('tok').value='';start()});
+$('demo').addEventListener('click',()=>{demo=true;start()});
+$('forget').addEventListener('click',()=>{store.del('do_token');token=null;$('tok').value='';demo=false;idle();note('ลบโทเค็นออกจากเครื่องนี้แล้ว');$('updSub').textContent='OFFLINE'});
+$('reload').addEventListener('click',load);
+$('range').addEventListener('change',()=>{store.pref('do_range',$('range').value);load()});
+$('auto').addEventListener('click',()=>{const on=!$('auto').classList.contains('on');store.pref('do_auto',on?'1':'0');setAuto(on)});
+
+/* ---------- demo data ---------- */
+const DEMO=(()=>{
+  const now=Math.floor(Date.now()/1000),iso=d=>new Date(Date.now()-d*864e5).toISOString();
+  const drops=[
+    {id:101,name:'app-server-1',status:'active',memory:2048,vcpus:1,disk:50,region:{slug:'sgp1'},size:{memory:2048,price_monthly:12},features:['monitoring','ipv6'],backup_ids:[],snapshot_ids:[9001],image:{distribution:'Ubuntu',name:'24.04 (LTS) x64'},created_at:iso(20),networks:{v4:[{type:'public',ip_address:'203.0.113.10'}]}},
+    {id:102,name:'app-server-2',status:'active',memory:1024,vcpus:1,disk:25,region:{slug:'sgp1'},size:{memory:1024,price_monthly:6},features:['monitoring'],backup_ids:[],snapshot_ids:[],image:{distribution:'Ubuntu',name:'24.04 (LTS) x64'},created_at:iso(10),networks:{v4:[{type:'public',ip_address:'203.0.113.20'}]}}];
+  const wave=(id,base,amp)=>{const v=[];for(let t=now-21600;t<=now;t+=300)v.push([t,base+amp*Math.sin(t/1800+id)+amp*.4*Math.sin(t/377+id)]);return v};
+  const cpu=id=>{let idle=0,user=0;const iv=[],uv=[];for(const [t,u] of wave(id,id===101?22:9,id===101?12:4)){user+=3*u;idle+=3*(100-u);iv.push([t,String(idle)]);uv.push([t,String(user)])}return {data:{result:[{metric:{mode:'idle'},values:iv},{metric:{mode:'user'},values:uv}]}}};
+  const one=(v)=>({data:{result:[{metric:{mountpoint:'/'},values:[[now,String(v)]]}]}});
+  const bw=(id,b)=>({data:{result:[{metric:{},values:wave(id,b,b*.5).map(([t,v])=>[t,String(Math.max(0,v))])}]}});
+  const G=1073741824;
+  const R={
+    '/v2/account':{account:{status:'active',status_message:'',team:{name:'My Team'}}},
+    '/v2/customers/my/balance':{month_to_date_balance:'13.42',account_balance:'0.00',month_to_date_usage:'13.42',generated_at:new Date().toISOString()},
+    '/v2/customers/my/billing_history':{billing_history:[{date:iso(1),description:'Payment by card',amount:'-25.25',type:'Payment'},{date:iso(21),description:'Invoice for November 2026',amount:'25.25',type:'Invoice'}]},
+    '/v2/customers/my/invoices':{invoices:[{invoice_period:'2026-11',amount:'25.25',updated_at:iso(21)}],invoice_preview:{invoice_period:'2026-12',amount:'18.70'}},
+    '/v2/droplets':{droplets:drops},
+    '/v2/firewalls':{firewalls:[{name:'web-ssh',status:'succeeded',inbound_rules:[{ports:'22'},{ports:'80'},{ports:'443'}],droplet_ids:[101]}]},
+    '/v2/domains':{domains:[{name:'example.in.th',ttl:1800}]},
+    '/v2/snapshots':{snapshots:[{name:'app-server-1 before update',resource_type:'droplet',size_gigabytes:6.4,created_at:iso(5)}]},
+    '/v2/volumes':{volumes:[]},'/v2/reserved_ips':{reserved_ips:[]},'/v2/load_balancers':{load_balancers:[]},'/v2/databases':{databases:[]},
+    '/v2/apps':{apps:[]},'/v2/kubernetes/clusters':{kubernetes_clusters:[]},'/v2/certificates':{certificates:[]},
+    '/v2/uptime/checks':{checks:[{id:'u1',name:'หน้าร้าน',target:'https://example.in.th'}]},
+    '/v2/uptime/checks/u1/state':{state:{regions:{us_east:{status:'UP'},eu_west:{status:'UP'}}}},
+    '/v2/monitoring/alerts':{policies:[{description:'CPU สูงเกิน 80%',type:'v1/insights/droplet/cpu',compare:'GreaterThan',value:80,window:'5m',enabled:true}]},
+    '/v2/projects':{projects:[{name:'first-project',purpose:'Web Application',is_default:true}]},
+    '/v2/actions':{actions:[{started_at:iso(.2),type:'snapshot',resource_type:'droplet',resource_id:101,status:'completed'},{started_at:iso(10),type:'create',resource_type:'droplet',resource_id:102,status:'completed'}]},
+    '/v2/cdn/endpoints':{endpoints:[]},'/v2/account/keys':{ssh_keys:[{name:'laptop'}]}};
+  return {status:{status:{description:'All Systems Operational'},incidents:[]},
+    async get(p){const path=p.split('?')[0],q=new URLSearchParams(p.split('?')[1]||''),id=+q.get('host_id');
+      if(path==='/v2/registry'){const e=new Error('not found');e.status=404;throw e}
+      const m=path.match(/metrics\/droplet\/(\w+)/);
+      if(m){const k=m[1];if(k==='cpu')return cpu(id);if(k==='memory_total')return one(id===101?2*G:G);if(k==='memory_available')return one(id===101?.74*G:.31*G);
+        if(k==='filesystem_size')return one(id===101?48*G:24*G);if(k==='filesystem_free')return one(id===101?29*G:4.1*G);if(k==='load_1')return one(id===101?.41:.12);
+        if(k==='bandwidth')return bw(id,q.get('direction')==='inbound'?.35:.8)}
+      if(R[path])return JSON.parse(JSON.stringify(R[path]));const e=new Error('not found');e.status=404;throw e}};
+})();
+
+
+
+$('dsForm').addEventListener('submit',e=>{e.preventDefault();const v=$('dsk').value.trim();if(!v)return;dsKey=v;store.set('ds_key',v,$('remember').checked||!!BR);$('dsk').value='';note('บันทึก DeepSeek API key แล้ว');if(token||demo){show('overview');load()}});
+$('dsForget').addEventListener('click',()=>{store.del('ds_key');try{localStorage.removeItem('ds_hist');localStorage.removeItem('ds_peak')}catch{}dsKey=null;dsRender(null,()=>{});note('ลบ DeepSeek API key ออกจากเครื่องนี้แล้ว')});
+dsKey=store.get('ds_key');
+function setFinish(f){document.documentElement.dataset.finish=f;try{BR&&BR.setLightBars&&BR.setLightBars(f!=='black')}catch{}document.querySelectorAll('.finish button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.finish===f)))}
+document.querySelectorAll('.finish button').forEach(b=>b.addEventListener('click',()=>{store.pref('do_finish',b.dataset.finish);setFinish(b.dataset.finish)}));
+setFinish(store.pref('do_finish')==='black'?'black':'silver');
+/* ---------- boot ---------- */
+age();idle();
+const rr=store.pref('do_range');if(rr)$('range').value=rr;knobSync();
+if(store.pref('do_auto')==='1')setAuto(true);
+if(BR)$('where').textContent='แอปนี้ขอข้อมูลจาก DigitalOcean ตรงจากมือถือของคุณ โทเค็นเก็บไว้ในแอปนี้เท่านั้น ไม่ส่งไปที่อื่น';
+if(PREVIEW){$('preview').classList.remove('hide');$('tokForm').classList.add('hide');demo=true;load()}
+else{token=store.get('do_token');try{$('remember').checked=BR?true:!!localStorage.getItem('do_token')}catch{}if(token)start();else show('settings')}
+}
+</script>
+</body>
+</html>

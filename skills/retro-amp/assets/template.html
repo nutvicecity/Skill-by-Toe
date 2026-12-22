@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retro Amp — template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Kanit:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="retro-amp.css">
+<script src="retro-amp.js"></script>
+</head>
+<body>
+<!-- shared SVG paint for every VU meter and glow; keep once per page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="vuLit" cx="50%" cy="95%" r="95%"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#ffd98a"/><stop offset=".8" stop-color="#e9a948"/><stop offset="1" stop-color="#a8621f"/></radialGradient>
+ <linearGradient id="vuGlass" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".43" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="vuHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262421"/><stop offset="1" stop-color="#0d0c0a"/></linearGradient>
+ <filter id="foxF0" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <filter id="foxF1" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <filter id="foxF2" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="33"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <filter id="foxF3" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="47"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .08  5 0 0 0 -2.95"/></filter>
+ <linearGradient id="vuTopShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+ <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#0d0b09"/><path d="M0 2h4M2 0v4" stroke="#2a221a" stroke-width=".6"/></pattern>
+ <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+
+<div class="plate">
+ <i class="wear"></i>
+ <svg class="age" id="ageR" aria-hidden="true"></svg><svg class="age hi" id="ageS" aria-hidden="true"></svg>
+ <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+
+ <!-- 1. header: engraved badge, amber clock window, pilot jewel -->
+ <div class="head">
+  <div class="badge"><b>RETRO AMP</b><small>SIGNAL RECEIVER · MODEL 69</small></div>
+  <span class="sp"></span>
+  <div class="clock"><b id="upd">--:--</b><small>LIVE</small></div>
+  <div class="pilot"><span class="jewel" id="pilot"></span><span class="eng" style="font-size:6.5px">POWER</span></div>
+ </div>
+
+ <!-- 2. black-glass dial window: tuning-dial gauge + 4 indicator lamps -->
+ <div class="glass dial">
+  <div id="dial"></div>
+  <div class="lamps" id="tiles">
+   <button class="lamp on ok">INPUT<b>OK</b></button>
+   <button class="lamp on ok">CHANNELS<b>2/2</b></button>
+   <button class="lamp on warn">LEVEL<b>-3 dB</b></button>
+   <button class="lamp on bad">ALERTS<b>1</b></button>
+  </div>
+ </div>
+
+ <!-- 3. control strip: round knob (steps a hidden select), toggle, push buttons -->
+ <div class="controls">
+  <button class="ctl" id="knob" data-name="RANGE"><svg class="rknob" viewBox="0 0 96 84" aria-hidden="true">
+   <defs>
+    <radialGradient id="kCap" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#e3e3df"/><stop offset=".75" stop-color="#a9aaa5"/><stop offset="1" stop-color="#7b7c77"/></radialGradient>
+    <linearGradient id="kSkirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5a58"/><stop offset=".5" stop-color="#262626"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient>
+    <radialGradient id="kShade" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="kSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+   </defs>
+   <g class="kscale">
+    <path d="M48 44 m-30.3 17.5 a35 35 0 1 1 60.6 0" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="48" y1="44" x2="48" y2="8" transform="rotate(-120 48 44)" stroke-dasharray="0 31 5 99"/><line x1="48" y1="44" x2="48" y2="8" transform="rotate(-45 48 44)" stroke-dasharray="0 31 5 99"/><line x1="48" y1="44" x2="48" y2="8" transform="rotate(45 48 44)" stroke-dasharray="0 31 5 99"/><line x1="48" y1="44" x2="48" y2="8" transform="rotate(120 48 44)" stroke-dasharray="0 31 5 99"/></g>
+    <text x="11" y="67">1H</text><text x="18" y="14">6H</text><text x="79" y="14">24H</text><text x="85" y="67">7D</text>
+   </g>
+   <ellipse cx="52" cy="50" rx="25" ry="25" fill="url(#kShade)"/>
+   <circle cx="48" cy="44" r="23" fill="url(#kSkirt)"/>
+   <g id="knobCap" style="transform-origin:48px 44px">
+    <circle cx="48" cy="44" r="21.5" fill="none" stroke="#9a9a96" stroke-width="3" stroke-dasharray="1.1 1.25"/>
+    <circle cx="48" cy="44" r="16.5" fill="url(#kCap)"/>
+    <g fill="none" stroke="#000" stroke-opacity=".07"><circle cx="48" cy="44" r="4"/><circle cx="48" cy="44" r="7"/><circle cx="48" cy="44" r="10"/><circle cx="48" cy="44" r="13"/></g>
+    <circle cx="48" cy="44" r="16.5" fill="url(#kSheen)"/>
+    <rect x="46.8" y="28.5" width="2.4" height="10" rx="1.2" fill="#1a1a1a"/>
+    <circle cx="48" cy="23.3" r="1.4" fill="#f4f1e6"/>
+   </g>
+   <circle cx="48" cy="44" r="16.5" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".6"/>
+  </svg><span class="eng">RANGE</span></button>
+  <button class="ctl on" id="auto" aria-pressed="true" aria-label="อัปเดตเอง"><span class="toggle"><span class="nut"></span><span class="bat"></span></span><span class="eng">AUTO</span></button>
+  <button class="ctl" id="reload" aria-label="รีเฟรช"><span class="push"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><span class="eng">REFRESH</span></button>
+  <button class="ctl" id="gear" aria-label="ตั้งค่า"><span class="push"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span><span class="eng">SETUP</span></button>
+  <select id="range" aria-hidden="true" tabindex="-1"><option>1H</option><option selected>6H</option><option>24H</option><option>7D</option></select>
+ </div>
+
+ <!-- 4. piano-key function selector (tabs). Keep labels short: 4-6 caps + a Thai line -->
+ <nav class="selector" role="tablist" id="tabs">
+  <button role="tab" data-tab="main" aria-selected="true">MAIN<small>ภาพรวม</small></button>
+  <button role="tab" data-tab="sheet" aria-selected="false">LIST<small>รายการ</small></button>
+  <button role="tab" data-tab="log" aria-selected="false">LOG<small>ล่าสุด</small></button>
+  <button role="tab" data-tab="settings" aria-selected="false">SETUP<small>ตั้งค่า</small></button>
+ </nav>
+
+ <section data-pane="main">
+  <!-- 5. alert strip on a black glass plate -->
+  <details class="alertbar" open><summary><span class="dot bad"></span>1 เรื่องต้องดู</summary>
+   <ul class="alerts"><li><span class="dot bad"></span><span><strong>CHANNEL B ร้อนเกิน</strong><span class="x">อุณหภูมิ 82% ของขีดจำกัด</span></span></li>
+   <li><span class="dot info"></span><span><strong>เปิดสำรองข้อมูลได้</strong><span class="x">ยังไม่ได้เปิด</span></span></li></ul></details>
+
+  <!-- 6. readout unit: fuel-style VU + fixed-size amber readout window, same size as the meter -->
+  <div id="fuel"></div>
+  <!-- 7. meter bridge per item: Dymo label tape, 4 VU meters, trace strip, chips plate -->
+  <div class="drops" id="units"></div>
+ </section>
+
+ <section data-pane="sheet" class="hide"><div class="sheet"><div class="ttl">LIST<span>ตาราง บนมือถือจะเรียงเป็นการ์ด</span></div>
+  <div class="grid2"><div><h3>อุปกรณ์ <span class="cnt">[3]</span></h3><div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>สถานะ</th><th class="num">ราคา</th></tr></thead><tbody>
+   <tr><td>Channel A</td><td><span class="pill">ACTIVE</span></td><td class="num">$12.00</td></tr>
+   <tr><td>Channel B</td><td><span class="pill warn">HOT</span></td><td class="num">$6.00</td></tr>
+   <tr><td>Spare</td><td><span class="pill bad">OFF</span></td><td class="num">$0.00</td></tr></tbody></table></div></div>
+  <div><h3>ปุ่ม</h3><p><button class="btn o">ปุ่มหลัก</button> <button class="btn">ปุ่มรอง</button></p></div></div></div></section>
+ <section data-pane="log" class="hide"><div class="sheet"><div class="ttl">LOG<span>ความเคลื่อนไหวล่าสุด</span></div><div class="empty">ยังไม่มี</div></div></section>
+ <section data-pane="settings" class="hide"><div class="sheet setup"><div class="ttl">SETUP<span>ตั้งค่า</span></div>
+  <h3>สีเครื่อง</h3>
+  <div class="finish"><button type="button" class="btn" data-finish="silver" aria-pressed="true">อะลูมิเนียมเงิน</button><button type="button" class="btn" data-finish="black" aria-pressed="false">ดำ</button></div>
+ </div></section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+RA.tables();
+RA.age('ageR','ageS');
+RA.knob($('knob'),$('knobCap'),$('range'));
+$('upd').textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+
+/* tuning dial: top scale = budget, bottom = day of month, red pointer = estimate */
+$('dial').innerHTML=RA.dial({top:{max:40,step:1,every:5,label:'USD'},bottom:{count:31,label:'DAY'},mark:18,now:22,pointer:24.6,pointerLabel:'EST $24.60',caption:'คาดการณ์ $24.60'});
+
+/* readout unit */
+$('fuel').innerHTML=`<div class="unit"><div class="lbl"><span class="led"></span><b class="dymo">CREDIT</b><span>API OK · USD</span></div><div class="meters ds">
+ ${RA.vu({...RA.FUEL,name:'CREDIT',needles:[{p:.62}],read:'$7.75',read2:'OF $12.50'})}
+ <div class="glass dsread"><svg class="spacer" viewBox="0 0 200 140" aria-hidden="true"></svg><div class="dsgrid">
+  <div class="nx big"><small>BALANCE USD</small><b>$7.75</b></div>
+  <div class="nx"><small>DAYS LEFT</small><b>~31</b></div><div class="nx"><small>USE / DAY</small><b>$0.25</b></div>
+  <div class="nx"><small>PAID</small><b>$7.75</b></div><div class="nx"><small>FREE</small><b class="zero">$0.00</b></div>
+ </div></div></div></div>`;
+
+/* meter bridge */
+const NET=RA.log10(10,[0,.5,1,2,5,10]);
+const wave=(b,a,s)=>Array.from({length:72},(_,i)=>b+a*Math.sin(i/6+s)+a*.4*Math.sin(i/2.3+s));
+$('units').innerHTML=[['CHANNEL-A','SGP1 · 1 vCPU · 2 GB',.31,.63,.4,.35,.8,true],['CHANNEL-B','SGP1 · 1 vCPU · 1 GB',.86,.71,.83,.1,.2,false]].map(([n,meta,c,r,d,i,o,ok])=>
+ `<div class="unit"><div class="lbl"><span class="led ${ok?'':'bad'}"></span><b class="dymo">${n}</b><span>${meta}</span></div>
+ <div class="meters">${RA.vu({...RA.PCT,name:'CPU',needles:[{p:c}],read:Math.round(c*100)+'%',read2:'PK 92%'})}${RA.vu({...RA.PCT,name:'RAM',needles:[{p:r}],read:Math.round(r*100)+'%',read2:'2G'})}${RA.vu({...RA.PCT,name:'DISK',needles:[{p:d}],read:Math.round(d*100)+'%',read2:'48G'})}${RA.vu({...NET.scale,name:'NET',needles:[{p:NET.p(i)},{p:NET.p(o),color:'#b01e0e'}],read:i.toFixed(2)+' / '+o.toFixed(2),read2:'MBPS IN·OUT'})}</div>
+ ${RA.spark(wave(c*100,10,n.length),'CPU')}
+ <div class="chips"><span class="chip"><i>LOAD</i> 0.41</span><span class="chip"><i>COST</i> $12/MO</span><span class="chip ${ok?'':'warn'}"><i>BACKUP</i> ${ok?'ON':'OFF'}</span><span class="chip"><i>SNAP</i> 1</span></div></div>`).join('');
+RA.swing(document);
+
+/* tabs */
+function show(t){document.querySelectorAll('[data-pane]').forEach(s=>s.classList.toggle('hide',s.dataset.pane!==t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));$('gear').classList.toggle('on',t==='settings')}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)show(b.dataset.tab)});
+$('gear').addEventListener('click',()=>show('settings'));
+$('auto').addEventListener('click',e=>{const b=e.currentTarget,on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+$('reload').addEventListener('click',()=>{$('reload').classList.add('spin');setTimeout(()=>$('reload').classList.remove('spin'),800)});
+
+/* finish: ?finish=black in the address also works, for screenshots */
+const q=new URLSearchParams(location.search).get('finish');
+const paint=n=>document.querySelectorAll('[data-finish]').forEach(b=>b.matches('button')&&b.setAttribute('aria-pressed',String(b.dataset.finish===n)));
+paint(RA.finish(q||undefined));
+document.querySelector('.finish').addEventListener('click',e=>{const b=e.target.closest('button[data-finish]');if(b)paint(RA.finish(b.dataset.finish))});
+if(new URLSearchParams(location.search).get('tab'))show(new URLSearchParams(location.search).get('tab'));
+</script>
+</body>
+</html>
