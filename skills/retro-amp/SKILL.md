@@ -21,6 +21,7 @@ credit monitor, Android WebView app, 1.0.4).
 - `assets/retro-amp.js` — `RA.vu()` `RA.swing()` `RA.dial()` `RA.spark()` `RA.age()` `RA.knob()` `RA.finish()` `RA.tables()` + scales `RA.PCT` `RA.FUEL` `RA.log10()`. No dependencies.
 - `assets/template.html` — every part on one page with sample values; `?finish=black`, `?tab=sheet` for checks.
 - `assets/preview-silver.png`, `assets/preview-black.png` — template on a 360dp phone. `assets/do-monitor-silver.png`, `assets/do-monitor-black.png` — the real app.
+- `previews/` + `README.md` — gallery: template (phone silver/black full page, desktop, list tab), DO Monitor (silver, black, billing), close-ups of the VU meter and knob. All sample data.
 - `references/components.md` — markup and rules per component.
 - `references/android-webview.md` — transparent system bars, insets into CSS, JS bridge, status-bar icon colour.
 - `references/do-monitor-example.html` — the complete DO Monitor page (sample data built in, no keys). Copy patterns, not the DigitalOcean code.

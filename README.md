@@ -15,7 +15,7 @@
 
 ![Industrial 3D](skills/industrial-3d/assets/preview.png)
 
-![Retro Amp](skills/retro-amp/assets/preview-silver.png)
+[![Retro Amp](skills/retro-amp/assets/preview-silver.png)](skills/retro-amp/README.md) ภาพเพิ่มเติม: [skills/retro-amp/README.md](skills/retro-amp/README.md)
 
 ## โครงสร้าง
 ```
