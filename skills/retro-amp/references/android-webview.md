@@ -65,7 +65,7 @@ Many APIs don't allow browser cross-origin calls, and a page on `file://` can't 
 
 - `Bridge.request(id, url, token)` on a thread pool; answer with `window.__doCb(id, status, body)` via `evaluateJavascript` (quote with `JSONObject.quote`).
 - **HTTPS + GET only**, host on an allow-list, no redirects, timeouts 15 s / 25 s.
-- Send `Authorization: Bearer` **only to the host the key belongs to** (one key per host).
+- Send `Authorization: Bearer` **only to the host the key belongs to** (one key per host). Some APIs use another header (ElevenLabs: `xi-api-key`); pick the header by host in the app, never let the page choose a header or host.
 - Page side: if `window.DOBridge` exists use it, otherwise `fetch()` (works in a desktop browser when the API allows CORS).
 
 ## 5. WebView settings

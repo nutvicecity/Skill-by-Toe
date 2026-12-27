@@ -438,6 +438,7 @@ body::before{display:none}
    of the faceplate, so they sit in the same place on every tab instead of stretching with the page. */
 .age,.plate>.wear,.plate::before{bottom:auto;height:var(--age-h,954px)}
 .plate{overflow:clip}
+.nx b i.sub{font-style:normal;font-size:.55em;opacity:.75;letter-spacing:.5px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -520,6 +521,7 @@ body::before{display:none}
  <section data-pane="overview">
   <details class="alertbar" id="alertBar"><summary id="alertSum"><span class="dot info"></span>รอข้อมูล</summary><ul class="alerts" id="alertList"></ul></details>
   <div id="ds"></div>
+  <div id="el"></div>
   <div class="drops" id="drops"></div>
  </section>
 
@@ -554,6 +556,13 @@ body::before{display:none}
    <button type="submit" class="btn o">บันทึก</button>
    <button type="button" class="btn" id="dsForget">ลบ key</button>
   </form>
+  <h3 style="margin-top:18px">ElevenLabs API key</h3>
+  <p style="margin-top:0">ใช้ดูเครดิต ElevenLabs ที่ใช้ไปและที่เหลือ สร้าง key ได้ที่ <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">elevenlabs.io/app/settings/api-keys</a> กด Create API Key แล้วเปิด <b>Restrict key</b> ตั้งทุกหมวดเป็น No Access ยกเว้น <b>User: Read</b> (ต้องมี ใช้ดูแพ็กเกจและเครดิต) และ <b>History: Read</b> (ไม่บังคับ ใช้ดูว่าใช้ไปเท่าไรใน 7 วัน) key แบบนี้สร้างเสียงไม่ได้ ใช้เครดิตของคุณไม่ได้ ลบทิ้งได้ทุกเมื่อที่หน้าเดิม</p>
+  <form id="elForm" class="form">
+   <input type="password" id="elk" placeholder="วาง ElevenLabs API key" autocomplete="off" aria-label="ElevenLabs API key">
+   <button type="submit" class="btn o">บันทึก</button>
+   <button type="button" class="btn" id="elForget">ลบ key</button>
+  </form>
 
  </div></section>
 </div>
@@ -579,11 +588,14 @@ let token=null,demo=false,timer=null,busy=false;
 const BR=window.DOBridge||null,pend={};let seq=0;
 window.__doCb=(id,st,body)=>{const f=pend[id];delete pend[id];if(f)f(+st,body)};
 function bridgeGet(url,tok){return new Promise(res=>{const id='r'+(++seq);pend[id]=(status,body)=>res({status,body});BR.request(id,url,tok||'')})}
+const errMsg=j=>j?.message||(typeof j?.detail==='string'?j.detail:j?.detail?.message)||'';
+const errCode=j=>j?.detail?.status||j?.detail?.code||'';
 async function getJson(url,tok){
   if(BR){const {status,body}=await bridgeGet(url,tok);let j=null;try{j=JSON.parse(body)}catch{}
-    if(status>=200&&status<300)return j;const e=new Error(j?.message||(status?'HTTP '+status:'network'));if(status)e.status=status;throw e}
-  const r=await fetch(url,tok?{headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}}:{});
-  if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=new Error(m||('HTTP '+r.status));e.status=r.status;throw e}
+    if(status>=200&&status<300)return j;const e=new Error(errMsg(j)||(status?'HTTP '+status:'network'));if(status)e.status=status;e.code=errCode(j);throw e}
+  const xi=url.startsWith('https://api.elevenlabs.io/');
+  const r=await fetch(url,tok?{headers:xi?{'xi-api-key':tok}:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}}:{});
+  if(!r.ok){let j=null;try{j=await r.json()}catch{}const e=new Error(errMsg(j)||('HTTP '+r.status));e.status=r.status;e.code=errCode(j);throw e}
   return r.json();
 }
 async function api(path){if(demo)return DEMO.get(path);return getJson(API+path,token)}
@@ -722,7 +734,8 @@ async function draw(){
   ups.forEach((c,i)=>{const s=upState[i];const rg=s.ok?Object.values(s.data.state?.regions||{}):[];if(rg.some(r=>r.status==='DOWN'))add('bad','เว็บ '+c.name+' เข้าไม่ได้',c.target)});
   if(cert.ok)(cert.data.certificates||[]).forEach(c=>{const d=(new Date(c.not_after)-Date.now())/864e5;if(d<14)add(d<0?'bad':'warn','ใบรับรอง '+c.name+(d<0?' หมดอายุแล้ว':' หมดอายุใน '+Math.ceil(d)+' วัน'),'')});
   if(status&&status.incidents?.length)status.incidents.forEach(x=>add('warn','DigitalOcean แจ้งปัญหา: '+x.name,x.status));
-  dsRender(await dsLoad(),add);
+  const [dsR,elR]=await Promise.all([dsLoad(),elLoad()]);
+  dsRender(dsR,add);elRender(elR,add);
   const order={bad:0,warn:1,info:2};al.sort((a,b)=>order[a.c]-order[b.c]);
   const nBad=al.filter(a=>a.c==='bad').length,nWarn=al.filter(a=>a.c==='warn').length,nInfo=al.length-nBad-nWarn;
   const worst=nBad?'bad':nWarn?'warn':'ok';
@@ -882,9 +895,57 @@ function dsRender(r,add){
   swing($('ds'));
 }
 
+/* ---------- ElevenLabs credits ---------- */
+const EL_API='https://api.elevenlabs.io';
+let elKey=null;
+const elNum=v=>v==null||isNaN(+v)?'–':Math.round(+v).toLocaleString('en-US');
+const elShort=v=>{if(v==null||isNaN(+v))return '–';const k=(x,d)=>String(+x.toFixed(d));return +v>=1e6?k(+v/1e6,+v>=1e7?0:1)+'M':+v>=1e4?k(+v/1e3,+v>=1e5?0:1)+'K':elNum(v)};
+const elDay=u=>u?new Date(u*1000).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'}):'–';
+async function elLoad(){
+  if(demo){const now=Math.floor(Date.now()/1000);return {ok:true,sub:{tier:'starter',status:'active',character_count:6420,character_limit:30000,next_character_count_reset_unix:now+11*86400,voice_slots_used:3,voice_limit:10,current_overage:{amount:0,currency:'usd'}},
+    hist:{ok:true,used7:1921,n7:4,last:now-5400}}}
+  if(!elKey)return null;
+  let sub;try{sub=await getJson(EL_API+'/v1/user/subscription',elKey)}catch(e){return {ok:false,err:e}}
+  // credits each generation used in the last 7 days (needs History: Read); text of the generations is not kept or shown
+  let hist;try{
+    const after=Math.floor(Date.now()/1000)-7*86400;
+    const h=await getJson(EL_API+'/v1/history?page_size=1000&date_after_unix='+after,elKey);
+    const it=(h?.history||[]).filter(x=>x.date_unix>=after);
+    hist={ok:true,used7:it.reduce((s,x)=>s+Math.max(0,(+x.character_count_change_to||0)-(+x.character_count_change_from||0)),0),n7:it.length,last:it.length?Math.max(...it.map(x=>x.date_unix)):null,more:!!h?.has_more}
+  }catch(e){hist={ok:false,err:e}}
+  return {ok:true,sub,hist};
+}
+function elRender(r,add){
+  const head=(led,meta)=>`<div class="lbl"><span class="led ${led}"></span><b class="dymo">ELEVENLABS</b><span>${esc(meta)}</span></div>`;
+  const blank=(meta,read2)=>`<div class="unit">${head('bad',meta)}<div class="meters ds">${vu({...FUEL,name:'CREDITS',needles:[{p:0}],read:'–',read2})}<div class="glass dsread"><svg class="spacer" viewBox="0 0 200 140" aria-hidden="true"></svg><div class="dsgrid"><div class="nx big"><small>LEFT</small><b>–</b></div></div></div></div></div>`;
+  if(!r){$('el').innerHTML=blank('ยังไม่ได้ใส่ API KEY · กดปุ่ม TOKEN','NO KEY');swing($('el'));return}
+  if(!r.ok){const e=r.err||{},perm=/permission/i.test(e.code+' '+e.message);
+    const t=e.status===401?(perm?'key นี้ไม่มีสิทธิ์ User: Read เปิดสิทธิ์นี้ที่หน้า API keys ของ ElevenLabs':'API key ของ ElevenLabs ใช้ไม่ได้ ใส่ใหม่ที่ปุ่ม TOKEN'):esc(errText(e))+(BR?'':' · หน้าเว็บอาจถูกบล็อก ใช้ในแอปได้');
+    $('el').innerHTML=`<div class="unit">${head('bad',e.status===401?(perm?'KEY ไม่มีสิทธิ์ USER':'API KEY ใช้ไม่ได้'):'ต่อ ELEVENLABS ไม่ได้')}<div class="nomon">${t}</div></div>`;add('warn','ดูเครดิต ElevenLabs ไม่ได้','');return}
+  const s=r.sub||{},used=+s.character_count||0,lim=+s.character_limit||0,left=Math.max(0,lim-used),p=lim>0?left/lim:0;
+  const st=String(s.status||''),active=!st||st==='active'||st==='trialing'||st==='free';
+  const days=s.next_character_count_reset_unix?Math.max(0,Math.ceil((s.next_character_count_reset_unix*1000-Date.now())/864e5)):null;
+  const h=r.hist||{},ov=+(s.current_overage?.amount)||0;
+  if(lim>0&&left<=0)add('bad','เครดิต ElevenLabs หมดแล้ว',days==null?'':'รีเซ็ต '+elDay(s.next_character_count_reset_unix));
+  else if(lim>0&&p<.1)add('warn','เครดิต ElevenLabs เหลือน้อย','เหลือ '+elNum(left)+(days==null?'':' · รีเซ็ต '+elDay(s.next_character_count_reset_unix)));
+  if(!active)add('warn','แพ็กเกจ ElevenLabs สถานะ '+st,'');
+  if(ov>0)add('warn','ElevenLabs มีค่าใช้เกินแพ็กเกจ',ov.toFixed(2)+' '+String(s.current_overage?.currency||'').toUpperCase());
+  const meta=[String(s.tier||'').toUpperCase(),st.toUpperCase()].filter(Boolean).join(' · ');
+  $('el').innerHTML=`<div class="unit">${head(active?'':'bad',meta||'API OK')}<div class="meters ds">
+    ${vu({...FUEL,name:'CREDITS',needles:[{p:Math.min(1,p)}],read:elShort(left),read2:'OF '+elShort(lim)})}
+    <div class="glass dsread"><svg class="spacer" viewBox="0 0 200 140" aria-hidden="true"></svg><div class="dsgrid">
+     <div class="nx big"><small>CREDITS LEFT</small><b class="${lim>0&&p<.1?'warn':''}">${esc(elNum(left))}</b></div>
+     <div class="nx"><small>USED</small><b class="${used?'':'zero'}">${esc(elShort(used))}</b></div>
+     <div class="nx"><small>RESET</small><b>${esc(elDay(s.next_character_count_reset_unix))}${days==null?'':`<i class="sub"> ${days}D</i>`}</b></div>
+     <div class="nx"><small>7 DAYS</small><b class="${h.ok?(h.used7?'':'zero'):'zero'}">${h.ok?esc(elShort(h.used7))+(h.more?'+':''):'NO PERM'}</b></div>
+     <div class="nx"><small>VOICES</small><b>${s.voice_limit!=null?esc((s.voice_slots_used??0)+'/'+s.voice_limit):'–'}</b></div>
+    </div></div></div></div>`;
+  swing($('el'));
+}
+
 /* ---------- idle placeholders ---------- */
 function idle(){
-  dsRender(null,()=>{});
+  dsRender(null,()=>{});elRender(null,()=>{});
   const n=new Date();
   $('tiles').innerHTML=['ACCOUNT','SERVERS','DUE NOW','ALERTS'].map(t=>`<div class="lamp">${t}<b>–</b></div>`).join('');
   $('dial').innerHTML=dial(null,10,n.getDate(),new Date(n.getFullYear(),n.getMonth()+1,0).getDate());
@@ -967,6 +1028,9 @@ const DEMO=(()=>{
 $('dsForm').addEventListener('submit',e=>{e.preventDefault();const v=$('dsk').value.trim();if(!v)return;dsKey=v;store.set('ds_key',v,$('remember').checked||!!BR);$('dsk').value='';note('บันทึก DeepSeek API key แล้ว');if(token||demo){show('overview');load()}});
 $('dsForget').addEventListener('click',()=>{store.del('ds_key');try{localStorage.removeItem('ds_hist');localStorage.removeItem('ds_peak')}catch{}dsKey=null;dsRender(null,()=>{});note('ลบ DeepSeek API key ออกจากเครื่องนี้แล้ว')});
 dsKey=store.get('ds_key');
+$('elForm').addEventListener('submit',e=>{e.preventDefault();const v=$('elk').value.trim();if(!v)return;elKey=v;store.set('el_key',v,$('remember').checked||!!BR);$('elk').value='';note('บันทึก ElevenLabs API key แล้ว');if(token||demo){show('overview');load()}});
+$('elForget').addEventListener('click',()=>{store.del('el_key');elKey=null;elRender(null,()=>{});note('ลบ ElevenLabs API key ออกจากเครื่องนี้แล้ว')});
+elKey=store.get('el_key');
 function setFinish(f){document.documentElement.dataset.finish=f;try{BR&&BR.setLightBars&&BR.setLightBars(f!=='black')}catch{}document.querySelectorAll('.finish button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.finish===f)))}
 document.querySelectorAll('.finish button').forEach(b=>b.addEventListener('click',()=>{store.pref('do_finish',b.dataset.finish);setFinish(b.dataset.finish)}));
 setFinish(store.pref('do_finish')==='black'?'black':'silver');

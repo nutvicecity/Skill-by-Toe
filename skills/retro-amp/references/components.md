@@ -21,6 +21,7 @@ Page order (top to bottom): header → dial window → control strip → piano k
 | Dymo tape | `b.dymo` | Embossed white caps on black label tape, tilted -0.7°, clipped ends. Name of the thing. |
 | VU meter | `RA.vu({name, read, read2, ticks, minor, red, redLo, needles:[{p,color}]})` | 200×140, amber backlight, foxing, glass glare, mesh hood with readout. Two needles allowed (in/out; second `#b01e0e`). Call `RA.swing(root)` after insert. |
 | Readout window | `.meters.ds > vu + .glass.dsread > svg.spacer(viewBox 0 0 200 140) + .dsgrid > .nx(.big) > small + b(.warn/.zero)` | Same size as the VU beside it at every width. Up to 5 values. |
+| Credit unit (API account) | `.unit > .lbl(.led + b.dymo SERVICE + span PLAN · STATUS) + .meters.ds > vu(RA.FUEL, needle = left/limit) + .glass.dsread` | One per paid API (DeepSeek, ElevenLabs…). Readout: big LEFT, then USED, RESET date (local time zone) with days, 7-day use, slots. Errors become one line in a `.nomon` plate that says which key permission is missing. |
 | Trace strip | `RA.spark(values0to100, label)` | Amber line + fill under the meters, the history of the first meter. |
 | Chips plate | `.chips > span.chip(.warn) > i(label) + value` | Small facts: LOAD, COST, BACKUP ON/OFF, FW, SNAP. |
 | Sheet | `section[data-pane] > .sheet > .ttl(CAPS + span Thai) + .grid2 > div > h3(.cnt) + table.stack` | Black glass "spec sheet" for lists. On phones `.stack` rows become cards (`RA.tables()` adds labels). |
